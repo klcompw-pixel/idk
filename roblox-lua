@@ -1,0 +1,2256 @@
+-- path:workspace.localplayer.scripts.movement.Parkour(localscript)
+-- Decompiler will be improved VERY SOON!
+-- Decompiled with Konstant V2.1, a fast Luau decompiler made in Luau by plusgiant5 (https://discord.gg/brNTY8nX8t)
+-- Decompiled on 2025-12-01 14:01:13
+-- Luau version 6, Types version 3
+-- Time taken: 0.255327 seconds
+
+local TweenService_upvr = game:GetService("TweenService")
+local ReplicatedStorage_upvr = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Effects = ReplicatedStorage_upvr:WaitForChild("Effects")
+local Utils_upvr = require(game.ReplicatedFirst.Utils)
+local any_GetEvent_result1_upvr_5 = Utils_upvr.GetEvent("SoundEvent")
+local any_GetEvent_result1_upvr_4 = Utils_upvr.GetEvent("AnimateEvent")
+local any_GetEvent_result1_upvr_6 = Utils_upvr.GetEvent("StopAnimationEvent")
+local any_GetEvent_result1_upvr_3 = Utils_upvr.GetEvent("AwardBadgeClient")
+local LocalPlayer_upvr = game.Players.LocalPlayer
+local Character_upvr = LocalPlayer_upvr.Character
+if not Character_upvr then
+	Character_upvr = LocalPlayer_upvr.CharacterAdded:Wait()
+end
+if script.Parent ~= Character_upvr:FindFirstChild("scripts"):FindFirstChild("movement") then
+	LocalPlayer_upvr:Kick("cheating is bad")
+else
+	for _, v in Character_upvr:GetDescendants() do
+		local var19
+		if v.Name == "Parkour" and v:IsA("LocalScript") then
+			var19 += 1
+		end
+		if 1 < var19 then
+			LocalPlayer_upvr:Kick("cheating is bad")
+			return
+		end
+	end
+	local CurrentCamera_upvr = workspace.CurrentCamera
+	local HumanoidRootPart_upvr = Character_upvr:WaitForChild("HumanoidRootPart")
+	local Humanoid_upvr = Character_upvr:WaitForChild("Humanoid")
+	local PlayerGui = LocalPlayer_upvr:WaitForChild("PlayerGui")
+	local TouchGuiUTG = PlayerGui:WaitForChild("TouchGuiUTG")
+	local values = Character_upvr:WaitForChild("values")
+	local MoveVector_upvr = values:WaitForChild("MoveVector")
+	local CameraX_upvr = values:WaitForChild("CameraX")
+	local LockMoveVector_upvr = values:WaitForChild("LockMoveVector")
+	DEBUG_SWING_COLOR = {0.74, 0.15, 1} -- Setting global
+	DEBUG_NORMAL_ROLL_COLOR = Color3.fromRGB(219, 234, 255) -- Setting global
+	DEBUG_NORMAL_VAULT_COLOR = Color3.fromRGB(225, 255, 226) -- Setting global
+	DEBUG_PERFECT_ROLL_COLOR = Color3.fromRGB(84, 252, 255) -- Setting global
+	DEBUG_PERFECT_VAULT_COLOR = Color3.fromRGB(80, 255, 179) -- Setting global
+	if not shared.cooldowns then
+		shared.cooldowns = {}
+	end
+	repeat
+		task.wait()
+	until shared.multipliers
+	shared.boosts = {}
+	local var30_upvw
+	local var31_upvw = false
+	local var32_upvw = false
+	local var33_upvw
+	local var34_upvw
+	local var35_upvw
+	local time_result1_upvw = time()
+	shared.tiltSwinging = nil
+	local var37_upvw
+	local var38_upvw = 1
+	local time_result1_2_upvw = time()
+	shared.railGrinding = false
+	local var40_upvw = false
+	shared.wallrunSide = nil
+	local var41_upvw
+	local var42_upvw = false
+	shared.ziplining = false
+	local var43_upvw = 0
+	local var44_upvw = 0
+	local var45_upvw = 0
+	local const_number_upvw = 0
+	local var47_upvw = 0
+	local var48_upvw = -99
+	local var49_upvw = -99
+	local var50_upvw = -99
+	local var51_upvw = -99
+	local var52_upvw = -99
+	shared.sliding = false
+	Character_upvr:SetAttribute("Sliding", false)
+	shared.crouching = false
+	local var53_upvw
+	local var54_upvw
+	shared.inWindzone = nil
+	local time_result1_7_upvw = time()
+	local time_result1_3_upvw = time()
+	local RaycastParams_new_result1_upvr = RaycastParams.new()
+	RaycastParams_new_result1_upvr.CollisionGroup = "Player"
+	RaycastParams_new_result1_upvr.FilterDescendantsInstances = {Character_upvr, CurrentCamera_upvr}
+	RaycastParams_new_result1_upvr.CollisionGroup = "Player"
+	local clone_upvw = Effects:WaitForChild("RailSparks"):WaitForChild("Attachment"):Clone()
+	clone_upvw.Parent = HumanoidRootPart_upvr
+	clone_upvw.Sparks.Enabled = false
+	clone_upvw.Sparks:SetAttribute("Enabled", false)
+	local clone_upvw_2 = Effects:WaitForChild("ZiplineEffects"):WaitForChild("Attachment"):Clone()
+	clone_upvw_2.Parent = HumanoidRootPart_upvr
+	local AlignPosition_upvw = Instance.new("AlignPosition")
+	local Attachment_upvw_2 = Instance.new("Attachment")
+	local Attachment_upvw = Instance.new("Attachment")
+	AlignPosition_upvw.Attachment0 = Attachment_upvw_2
+	AlignPosition_upvw.Attachment1 = Attachment_upvw
+	AlignPosition_upvw.Enabled = false
+	AlignPosition_upvw.Responsiveness = 100
+	AlignPosition_upvw.MaxForce = 10000
+	AlignPosition_upvw.Parent = HumanoidRootPart_upvr
+	Attachment_upvw_2.Parent = HumanoidRootPart_upvr
+	Attachment_upvw.Parent = HumanoidRootPart_upvr
+	local any_GetEvent_result1_upvr = Utils_upvr.GetEvent("KillToolAnims")
+	function Vault(arg1) -- Line 210
+		--[[ Upvalues[8]:
+			[1]: Utils_upvr (readonly)
+			[2]: time_result1_7_upvw (read and write)
+			[3]: var30_upvw (read and write)
+			[4]: any_GetEvent_result1_upvr_4 (readonly)
+			[5]: any_GetEvent_result1_upvr (readonly)
+			[6]: any_GetEvent_result1_upvr_5 (readonly)
+			[7]: HumanoidRootPart_upvr (readonly)
+			[8]: var43_upvw (read and write)
+		]]
+		-- KONSTANTWARNING: Variable analysis failed. Output will have some incorrect variable assignments
+		-- KONSTANTERROR: [0] 1. Error Block 57 start (CF ANALYSIS FAILED)
+		local var65
+		if shared.emoteData and not shared.emoteData.Unrestrictive then
+		else
+			if shared.multipliers.DisableVaulting then return end
+			if Utils_upvr.InCooldown("Vault") then return end
+			if time_result1_7_upvw >= time() then
+			else
+			end
+			time_result1_7_upvw = time() + 0.5
+			if 2 > arg1 then
+				-- KONSTANTWARNING: GOTO [46] #34
+			end
+			if 2.5 > arg1 then
+			else
+			end
+			var65 = shared.options
+			local DebugPrint = var65.Misc.DebugPrint
+			-- KONSTANTERROR: [0] 1. Error Block 57 end (CF ANALYSIS FAILED)
+			-- KONSTANTERROR: [78] 58. Error Block 60 start (CF ANALYSIS FAILED)
+			if true then
+				var65 = DEBUG_PERFECT_VAULT_COLOR
+			else
+				var65 = DEBUG_NORMAL_VAULT_COLOR
+			end
+			Utils_upvr.DebugPrint(DebugPrint, var65)
+			-- KONSTANTERROR: [78] 58. Error Block 60 end (CF ANALYSIS FAILED)
+			-- KONSTANTERROR: [90] 67. Error Block 61 start (CF ANALYSIS FAILED)
+			var30_upvw = "vault"
+			var65 = "Vault"
+			any_GetEvent_result1_upvr_4:Fire(var65, 0.225)
+			any_GetEvent_result1_upvr:Fire()
+			if true then
+				var65 = "HighVault"
+			else
+				var65 = "Vault"
+			end
+			any_GetEvent_result1_upvr_5:Fire(var65, HumanoidRootPart_upvr, 0.15, true)
+			HumanoidRootPart_upvr.AssemblyLinearVelocity = Vector3.new(HumanoidRootPart_upvr.AssemblyLinearVelocity.X, math.clamp(arg1 / 1.5 * 30, 30, math.huge), HumanoidRootPart_upvr.AssemblyLinearVelocity.Z) - HumanoidRootPart_upvr.CFrame.LookVector * 2
+			if true then
+			else
+			end
+			var43_upvw += 3 * shared.multipliers.VaultMomentumMultiplier * shared.multipliers.MomentumMultiplier * (shared.multipliers.VaultStackingMomentumMultiplier or 0.45)
+			Utils_upvr.ApplyCooldown("Vault")
+			-- KONSTANTERROR: [90] 67. Error Block 61 end (CF ANALYSIS FAILED)
+		end
+	end
+	function StartSwingAround(arg1, arg2, arg3, arg4, arg5) -- Line 248
+		--[[ Upvalues[11]:
+			[1]: AlignPosition_upvw (read and write)
+			[2]: Attachment_upvw_2 (read and write)
+			[3]: Attachment_upvw (read and write)
+			[4]: Character_upvr (readonly)
+			[5]: any_GetEvent_result1_upvr_4 (readonly)
+			[6]: any_GetEvent_result1_upvr_6 (readonly)
+			[7]: var31_upvw (read and write)
+			[8]: HumanoidRootPart_upvr (readonly)
+			[9]: var43_upvw (read and write)
+			[10]: Humanoid_upvr (readonly)
+			[11]: var33_upvw (read and write)
+		]]
+		-- KONSTANTWARNING: Variable analysis failed. Output will have some incorrect variable assignments
+		-- KONSTANTERROR: [0] 1. Error Block 45 start (CF ANALYSIS FAILED)
+		if arg4 then
+			arg4:Destroy()
+		end
+		local var67
+		if arg1.Instance.Size.Y < arg1.Instance.Size.X and arg1.Instance.Size.Z < arg1.Instance.Size.X then
+			var67 = 'X'
+		elseif arg1.Instance.Size.X < arg1.Instance.Size.Y and arg1.Instance.Size.Z < arg1.Instance.Size.Y then
+			var67 = 'Y'
+		end
+		AlignPosition_upvw.Responsiveness = 120
+		AlignPosition_upvw.MaxForce = 10000
+		AlignPosition_upvw.Enabled = true
+		Attachment_upvw_2.CFrame = CFrame.new()
+		Attachment_upvw.CFrame = CFrame.new()
+		Attachment_upvw.Parent = arg1.Instance
+		Attachment_upvw.WorldPosition = arg1.Position
+		if var67 == 'X' then
+			local var68 = Attachment_upvw
+			var68.Position *= Vector3.new(1, 0, 0)
+			-- KONSTANTWARNING: GOTO [125] #78
+		end
+		-- KONSTANTERROR: [0] 1. Error Block 45 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [108] 66. Error Block 53 start (CF ANALYSIS FAILED)
+		if var67 == 'Y' then
+			local var69 = Attachment_upvw
+			var69.Position *= Vector3.new(0, 1, 0)
+		else
+			local var70 = Attachment_upvw
+			var70.Position *= Vector3.new(0, 0, 1)
+		end
+		local var71 = Attachment_upvw
+		var71.WorldPosition -= Vector3.new(0, 2.5, 0)
+		Character_upvr.RailGrind:Play()
+		Character_upvr.RailGrind.PlaybackSpeed = 0.6
+		any_GetEvent_result1_upvr_4:Fire("SwingBarLoop", 0.1, 1.25)
+		shared.tiltSwinging = true
+		shared.tiltSwingAngle = CFrame.new()
+		shared.tiltSwingSpeed = 1
+		repeat
+			local var72 = 1 + task.wait() * 0.5
+			Character_upvr.RailGrind.PlaybackSpeed = var72 - 1 + 0.3
+			shared.tiltSwingSpeed = var72
+		until not shared.jumpInput and not shared.tiltSwinging
+		any_GetEvent_result1_upvr_6:Fire("SwingBarLoop", 0.66)
+		var31_upvw = false
+		if not Character_upvr:FindFirstChild("Torso") or not Character_upvr.Torso.CFrame.LookVector then
+		end
+		local var73 = (math.clamp(-arg5.Y, 25, 80) / 25) ^ 0.7 * var72
+		var43_upvw += var73 * 4 * shared.multipliers.SwingBarMultiplier * shared.multipliers.MomentumMultiplier
+		local var74 = HumanoidRootPart_upvr
+		if 0.1 >= Humanoid_upvr.MoveDirection.Magnitude or not Humanoid_upvr.MoveDirection then
+		end
+		var74.AssemblyLinearVelocity += (HumanoidRootPart_upvr.CFrame.LookVector + HumanoidRootPart_upvr.CFrame.LookVector * 0.45) * (var73 * 45 * shared.multipliers.SwingBarMultiplier)
+		task.spawn(function() -- Line 310
+			--[[ Upvalues[4]:
+				[1]: var33_upvw (readonly)
+				[2]: var33_upvw (copied, read and write)
+				[3]: arg2 (readonly)
+				[4]: arg3 (readonly)
+			]]
+			task.wait(1)
+			if var33_upvw and not var33_upvw then
+				var33_upvw.CanCollide = arg2
+				if var33_upvw.Parent:GetAttribute("SwingBar") then
+					var33_upvw.Parent.CanCollide = arg3
+				end
+			end
+		end)
+		Character_upvr.RailGrind:Pause()
+		AlignPosition_upvw.Enabled = false
+		shared.tiltSwingAngle = nil
+		shared.tiltSwinging = nil
+		shared.tiltSwingSpeed = nil
+		var33_upvw = nil
+		-- KONSTANTERROR: [108] 66. Error Block 53 end (CF ANALYSIS FAILED)
+	end
+	function DoSwing(arg1) -- Line 330
+		--[[ Upvalues[11]:
+			[1]: Utils_upvr (readonly)
+			[2]: Humanoid_upvr (readonly)
+			[3]: var30_upvw (read and write)
+			[4]: any_GetEvent_result1_upvr_5 (readonly)
+			[5]: HumanoidRootPart_upvr (readonly)
+			[6]: any_GetEvent_result1_upvr_4 (readonly)
+			[7]: var33_upvw (read and write)
+			[8]: var31_upvw (read and write)
+			[9]: LocalPlayer_upvr (readonly)
+			[10]: any_GetEvent_result1_upvr_3 (readonly)
+			[11]: var43_upvw (read and write)
+		]]
+		if shared.multipliers.DisableSwingBars then
+		else
+			if Utils_upvr.InCooldown("SwingBar") then return end
+			if arg1 and Humanoid_upvr then
+				local var85
+				if var85 < Humanoid_upvr.Health then
+					var30_upvw = "swing bar"
+					any_GetEvent_result1_upvr_5:Fire("SwingBar", HumanoidRootPart_upvr, 0.25, true)
+					any_GetEvent_result1_upvr_4:Fire("SwingBar", 0.1, 1.5)
+					var33_upvw = arg1.Instance
+					var85 = var33_upvw
+					local CanCollide = var85.CanCollide
+					var85 = CanCollide
+					var33_upvw.CanCollide = false
+					if var33_upvw.Parent:GetAttribute("SwingBar") then
+						var85 = var33_upvw.Parent.CanCollide
+						var33_upvw.Parent.CanCollide = false
+					end
+					HumanoidRootPart_upvr.CFrame = HumanoidRootPart_upvr.CFrame:Lerp(CFrame.new(arg1.Position) + Vector3.new(0, -1.5, 0) + HumanoidRootPart_upvr.CFrame.LookVector * -1, 0.5)
+					HumanoidRootPart_upvr.CFrame = HumanoidRootPart_upvr.CFrame:Lerp(HumanoidRootPart_upvr.CFrame - HumanoidRootPart_upvr.CFrame.Position + Vector3.new(HumanoidRootPart_upvr.CFrame.Position.X, arg1.Position.Y - 1.5, HumanoidRootPart_upvr.CFrame.Position.Z), 0.5)
+					local BodyPosition_2 = Instance.new("BodyPosition")
+					BodyPosition_2.MaxForce = Vector3.new(700, 9000, 700)
+					BodyPosition_2.Position = arg1.Position + Vector3.new(0, -1.5, 0)
+					BodyPosition_2.Parent = HumanoidRootPart_upvr
+					local AssemblyLinearVelocity_2 = HumanoidRootPart_upvr.AssemblyLinearVelocity
+					var31_upvw = true
+					local var89 = (math.clamp(-AssemblyLinearVelocity_2.Y, 25, 80) / 25) ^ 0.7
+					if 1.8 <= var89 and not LocalPlayer_upvr:GetAttribute("HasBadgeGymnast") then
+						any_GetEvent_result1_upvr_3:FireServer("Gymnast")
+					end
+					Utils_upvr.ApplyCooldown("SwingBar")
+					repeat
+						local var90 = 0 + task.wait()
+					until (not shared.jumpInput or 0.15 > var90 or arg1.Instance.Name == "ExperimentalSwingbar") and 0.4 <= var90
+					local var91
+					if arg1.Instance.Name == "ExperimentalSwingbar" and shared.jumpInput then
+						var91 = var85
+						StartSwingAround(arg1, CanCollide, var91, BodyPosition_2, AssemblyLinearVelocity_2)
+						return
+					end
+					if BodyPosition_2 then
+						BodyPosition_2:Destroy()
+					end
+					var31_upvw = false
+					var91 = shared
+					if var91.options.Misc.DebugPrint then
+						var91 = DEBUG_SWING_COLOR[1]
+						var91 = DEBUG_SWING_COLOR[2] + (var89 - 1 + 0.001) / 1.8
+						var91 = Utils_upvr
+						var91 = string.format("%.2f%% vps", var89 * 100)
+						var91.DebugPrint(var91, Color3.fromHSV(var91 + (var89 - 1 + 0.001) / 1.8 / 2, var91, DEBUG_SWING_COLOR[3]))
+					end
+					var91 = var89 * 3
+					var91 = shared.multipliers.SwingBarMultiplier
+					var43_upvw += var91 * shared.multipliers.MomentumMultiplier * var91
+					local var93 = HumanoidRootPart_upvr
+					local function INLINED_2() -- Internal function, doesn't exist in bytecode
+						var91 = Humanoid_upvr.MoveDirection
+						return var91
+					end
+					if 0.1 >= Humanoid_upvr.MoveDirection.Magnitude or not INLINED_2() then
+						var91 = HumanoidRootPart_upvr.CFrame.LookVector
+					end
+					var93.AssemblyLinearVelocity += (var91) * (var89 * 50 * shared.multipliers.SwingBarMultiplier)
+					var33_upvw.CanCollide = CanCollide
+					if var33_upvw.Parent:GetAttribute("SwingBar") then
+						var33_upvw.Parent.CanCollide = var85
+					end
+					var33_upvw = nil
+				end
+			end
+		end
+	end
+	local any_GetEvent_result1_upvr_2 = Utils_upvr.GetEvent("WindowBreak")
+	function BreakGlass(arg1, arg2, arg3) -- Line 415
+		--[[ Upvalues[8]:
+			[1]: Utils_upvr (readonly)
+			[2]: var30_upvw (read and write)
+			[3]: any_GetEvent_result1_upvr_2 (readonly)
+			[4]: HumanoidRootPart_upvr (readonly)
+			[5]: any_GetEvent_result1_upvr_4 (readonly)
+			[6]: var31_upvw (read and write)
+			[7]: var43_upvw (read and write)
+			[8]: var44_upvw (read and write)
+		]]
+		if shared.multipliers.DisableWindowSmashing then
+		else
+			if Utils_upvr.InCooldown("WindowSmash") then return end
+			var30_upvw = "break glass"
+			any_GetEvent_result1_upvr_2:Fire(arg1, HumanoidRootPart_upvr, arg2)
+			any_GetEvent_result1_upvr_4:Fire("Tag1", 0.1, Utils_upvr.Random:NextNumber(-1.75, -1.4), Utils_upvr.Random:NextNumber(0.6, 1))
+			any_GetEvent_result1_upvr_4:Fire("Tag2", 0.1, Utils_upvr.Random:NextNumber(-1.75, -1.4), Utils_upvr.Random:NextNumber(0.6, 1))
+			Utils_upvr.ApplyCooldown("WindowSmash")
+			Utils_upvr.ShakeCamera(math.abs(shared.multipliers.WindowSmashMultiplier) ^ 0.3 * 10)
+			local AssemblyLinearVelocity_3_upvr = HumanoidRootPart_upvr.AssemblyLinearVelocity
+			task.spawn(function() -- Line 432
+				--[[ Upvalues[7]:
+					[1]: var31_upvw (copied, read and write)
+					[2]: HumanoidRootPart_upvr (copied, readonly)
+					[3]: var43_upvw (copied, read and write)
+					[4]: var44_upvw (copied, read and write)
+					[5]: AssemblyLinearVelocity_3_upvr (readonly)
+					[6]: arg2 (readonly)
+					[7]: arg3 (readonly)
+				]]
+				var31_upvw = true
+				local var97 = HumanoidRootPart_upvr
+				var97.AssemblyLinearVelocity *= 0.5
+				task.wait(0.05)
+				var31_upvw = false
+				if shared.multipliers.WindowSmashMultiplier < 0 then
+					var43_upvw += 5 * shared.multipliers.MomentumMultiplier * math.abs(shared.multipliers.WindowSmashMultiplier)
+				else
+					var44_upvw += 3 * shared.multipliers.FrictionMultiplier * shared.multipliers.WindowSmashMultiplier
+				end
+				HumanoidRootPart_upvr.AssemblyLinearVelocity = AssemblyLinearVelocity_3_upvr + (arg2 - HumanoidRootPart_upvr.CFrame.Position).Unit * 7.5 + arg3 * -3.33 * shared.multipliers.WindowSmashMultiplier
+			end)
+		end
+	end
+	function ReleaseRope(arg1) -- Line 447
+		--[[ Upvalues[9]:
+			[1]: Utils_upvr (readonly)
+			[2]: HumanoidRootPart_upvr (readonly)
+			[3]: CameraX_upvr (readonly)
+			[4]: var34_upvw (read and write)
+			[5]: var43_upvw (read and write)
+			[6]: time_result1_upvw (read and write)
+			[7]: AlignPosition_upvw (read and write)
+			[8]: Attachment_upvw_2 (read and write)
+			[9]: Attachment_upvw (read and write)
+		]]
+		if not arg1 then
+			Utils_upvr.ShakeCamera(4.5)
+			if -37.5 >= CameraX_upvr.Value or not math.clamp(CameraX_upvr.Value * 0.5, 45, math.huge) then
+			end
+			HumanoidRootPart_upvr.AssemblyLinearVelocity = (Vector3.new(HumanoidRootPart_upvr.AssemblyLinearVelocity.X, math.clamp(CameraX_upvr.Value * 0.5, (-math.huge), -45), HumanoidRootPart_upvr.AssemblyLinearVelocity.Z) + (HumanoidRootPart_upvr.CFrame.LookVector) * ((90 - math.abs(CameraX_upvr.Value)) * 0.5)) * 0.6 + var34_upvw.AssemblyLinearVelocity * 0.65 * shared.multipliers.RopeSwingMultiplier
+			var43_upvw += math.clamp(HumanoidRootPart_upvr.AssemblyLinearVelocity.Magnitude / 65, 1, 5) * 5 * shared.multipliers.MomentumMultiplier * shared.multipliers.RopeSwingMultiplier
+		end
+		time_result1_upvw = time() + 0.2
+		AlignPosition_upvw.Enabled = false
+		Attachment_upvw_2.CFrame = CFrame.new()
+		Attachment_upvw.CFrame = CFrame.new()
+		Attachment_upvw.Parent = HumanoidRootPart_upvr
+		var34_upvw = nil
+	end
+	function GrabRope(arg1) -- Line 472
+		--[[ Upvalues[10]:
+			[1]: var32_upvw (read and write)
+			[2]: Utils_upvr (readonly)
+			[3]: var30_upvw (read and write)
+			[4]: Attachment_upvw_2 (read and write)
+			[5]: Attachment_upvw (read and write)
+			[6]: HumanoidRootPart_upvr (readonly)
+			[7]: time_result1_upvw (read and write)
+			[8]: var35_upvw (read and write)
+			[9]: AlignPosition_upvw (read and write)
+			[10]: var34_upvw (read and write)
+		]]
+		if shared.emoteData and not shared.emoteData.Unrestrictive then
+		else
+			if var32_upvw then return end
+			if shared.multipliers.DisableRopeSwinging then return end
+			if Utils_upvr.InCooldown("RopeSwing") then return end
+			local any_Invoke_result1_2 = Utils_upvr.GetEvent("GrabRope"):Invoke(arg1.Instance:FindFirstAncestorOfClass("Model"))
+			if any_Invoke_result1_2 then
+				local SOME = any_Invoke_result1_2:FindFirstChild(arg1.Instance.Name, true)
+				local var114
+				if SOME then
+					var114 = Utils_upvr.ShakeCamera
+					var114(5)
+					var114 = Utils_upvr.ApplyCooldown
+					var114("RopeSwing", arg1.Position)
+					var114 = "rope swing"
+					var30_upvw = var114
+					var114 = Attachment_upvw_2
+					var114.CFrame = CFrame.new()
+					var114 = Attachment_upvw
+					var114.CFrame = CFrame.new()
+					var114 = Attachment_upvw
+					var114.Parent = SOME
+					var114 = Attachment_upvw
+					var114.WorldPosition = arg1.Position
+					var114 = Attachment_upvw
+					var114.Position *= Vector3.new(1, 0, 0)
+					var114 = nil
+					for i_5, v_4 in SOME.Parent.Parent:GetDescendants() do
+						if v_4:IsA("BasePart") and not v_4.Anchored and v_4.Name ~= "Bottom" and v_4.Name ~= "Top" and (not var114 or nil < (v_4.Position - HumanoidRootPart_upvr.CFrame.Position).Magnitude) then
+							var114 = v_4
+						end
+					end
+					if var114 then
+						i_5 = HumanoidRootPart_upvr
+						v_4 = shared
+						i_5 = v_4.multipliers
+						var114.AssemblyLinearVelocity = i_5.AssemblyLinearVelocity * 0.9 * i_5.RopeSwingMultiplier
+					end
+					time_result1_upvw = time() + 0.3
+					Attachment_upvw_2.Position = Vector3.new(0, 0, -1)
+					var35_upvw = HumanoidRootPart_upvr.CFrame.Position
+					HumanoidRootPart_upvr.CFrame = (HumanoidRootPart_upvr.CFrame - HumanoidRootPart_upvr.CFrame.Position + Attachment_upvw.WorldPosition) * CFrame.new(-Attachment_upvw_2.Position)
+					HumanoidRootPart_upvr.AssemblyLinearVelocity = var114.AssemblyLinearVelocity
+					AlignPosition_upvw.Responsiveness = 120
+					AlignPosition_upvw.MaxForce = 10000
+					AlignPosition_upvw.Enabled = true
+					var34_upvw = SOME
+				end
+			end
+		end
+	end
+	function ReleaseWallrun(arg1) -- Line 528
+		--[[ Upvalues[7]:
+			[1]: var40_upvw (read and write)
+			[2]: LockMoveVector_upvr (readonly)
+			[3]: Utils_upvr (readonly)
+			[4]: HumanoidRootPart_upvr (readonly)
+			[5]: CameraX_upvr (readonly)
+			[6]: var43_upvw (read and write)
+			[7]: any_GetEvent_result1_upvr_6 (readonly)
+		]]
+		if not var40_upvw then
+		else
+			var40_upvw = nil
+			LockMoveVector_upvr:SetAttribute("ForceVector", nil)
+			shared.wallrunSide = nil
+			local var118
+			if arg1 then
+				Utils_upvr.ShakeCamera(4.5)
+				var118 = HumanoidRootPart_upvr.AssemblyLinearVelocity
+				local function INLINED_3() -- Internal function, doesn't exist in bytecode
+					var118 = math.clamp(CameraX_upvr.Value * 0.5, 45, math.huge)
+					return var118
+				end
+				if -37.5 >= CameraX_upvr.Value or not INLINED_3() then
+					var118 = math.clamp(CameraX_upvr.Value * 0.5, (-math.huge), -45)
+				end
+				var118 = HumanoidRootPart_upvr.CFrame.LookVector
+				HumanoidRootPart_upvr.AssemblyLinearVelocity = (Vector3.new(var118.X, var118, HumanoidRootPart_upvr.AssemblyLinearVelocity.Z) + (var118) * ((90 - math.abs(CameraX_upvr.Value)) * 0.5)) * 0.7
+				var118 = math.clamp(HumanoidRootPart_upvr.AssemblyLinearVelocity.Magnitude / 65, 1, 5) * 5
+				var43_upvw += var118 * shared.multipliers.MomentumMultiplier
+			end
+			Utils_upvr.ApplyCooldown("Wallrun")
+			any_GetEvent_result1_upvr_6:Fire("WallrunLeft", 0.1)
+			any_GetEvent_result1_upvr_6:Fire("WallrunRight", 0.1)
+			LockMoveVector_upvr.Value = false
+		end
+	end
+	function StartWallrun(arg1, arg2) -- Line 557
+		--[[ Upvalues[7]:
+			[1]: var32_upvw (read and write)
+			[2]: var40_upvw (read and write)
+			[3]: HumanoidRootPart_upvr (readonly)
+			[4]: any_GetEvent_result1_upvr_4 (readonly)
+			[5]: Utils_upvr (readonly)
+			[6]: Humanoid_upvr (readonly)
+			[7]: LockMoveVector_upvr (readonly)
+		]]
+		if shared.emoteData and not shared.emoteData.Unrestrictive then
+		else
+			if var32_upvw then return end
+			if arg1 and not arg1.Instance:GetAttribute("Wallrun") and not shared.multipliers.EnableWallrunning then return end
+			var40_upvw = arg1
+			local any_PointToObjectSpace_result1 = HumanoidRootPart_upvr.CFrame:PointToObjectSpace(arg1.Position)
+			HumanoidRootPart_upvr.CFrame = HumanoidRootPart_upvr.CFrame.Rotation + arg1.Position + arg1.Normal
+			if not arg2 then
+				local Z = HumanoidRootPart_upvr.AssemblyLinearVelocity.Z
+				HumanoidRootPart_upvr.AssemblyLinearVelocity = Vector3.new(HumanoidRootPart_upvr.AssemblyLinearVelocity.X, 10, Z)
+				if any_PointToObjectSpace_result1.X < 0 then
+					Z = "Left"
+				else
+					Z = "Right"
+				end
+				any_GetEvent_result1_upvr_4:Fire("Wallrun"..Z, 0.1)
+				Utils_upvr.ApplyCooldown("Wallrun")
+			end
+			shared.wallrunSide = math.sign(any_PointToObjectSpace_result1.X)
+			Humanoid_upvr.WalkSpeed = 32 * (arg1.Instance:GetAttribute("Speed") or 1)
+			LockMoveVector_upvr:SetAttribute("ForceVector", CFrame.new(Vector3.new(0, 0, 0), arg1.Normal).RightVector * math.sign(any_PointToObjectSpace_result1.X))
+			LockMoveVector_upvr.Value = true
+		end
+	end
+	function WallrunCheck(arg1) -- Line 581
+		--[[ Upvalues[4]:
+			[1]: Humanoid_upvr (readonly)
+			[2]: HumanoidRootPart_upvr (readonly)
+			[3]: RaycastParams_new_result1_upvr (readonly)
+			[4]: Utils_upvr (readonly)
+		]]
+		local var123
+		if Humanoid_upvr.FloorMaterial == Enum.Material.Air then
+			for i_2 = 0, 1 do
+				if not var123 then
+					local CFrame = HumanoidRootPart_upvr.CFrame
+					if i_2 == 0 then
+						CFrame = 1
+					else
+						CFrame = -1
+					end
+					local Ray_new_result1_6 = Ray.new(HumanoidRootPart_upvr.Position, CFrame.RightVector * CFrame * 5)
+					var123 = workspace:Raycast(Ray_new_result1_6.Origin, Ray_new_result1_6.Direction, RaycastParams_new_result1_upvr)
+					if shared.options.Misc.DebugRaycast then
+						local var126 = var123
+						if var126 then
+							var126 = var123.Position
+						end
+						Utils_upvr.DebugRaycast(Ray_new_result1_6.Origin, Ray_new_result1_6.Direction, var126, Color3.new(1, 0, 1), 5)
+					end
+				end
+				local var127
+			end
+		end
+		if var123 and (var123.Instance:GetAttribute("Wallrun") or shared.multipliers.EnableWallrunning) then
+			if math.abs(var123.Normal.Y) < 0.15 then
+				StartWallrun(var123, arg1)
+			end
+		end
+		if arg1 and not nil then
+			ReleaseWallrun()
+		end
+	end
+	function ReleaseRail(arg1) -- Line 611
+		--[[ Upvalues[13]:
+			[1]: Utils_upvr (readonly)
+			[2]: HumanoidRootPart_upvr (readonly)
+			[3]: CameraX_upvr (readonly)
+			[4]: var43_upvw (read and write)
+			[5]: Character_upvr (readonly)
+			[6]: any_GetEvent_result1_upvr_6 (readonly)
+			[7]: any_GetEvent_result1_upvr_5 (readonly)
+			[8]: clone_upvw (read and write)
+			[9]: AlignPosition_upvw (read and write)
+			[10]: Attachment_upvw_2 (read and write)
+			[11]: Attachment_upvw (read and write)
+			[12]: time_result1_2_upvw (read and write)
+			[13]: var37_upvw (read and write)
+		]]
+		if not arg1 then
+			Utils_upvr.ShakeCamera(4)
+			if -70 >= CameraX_upvr.Value or not math.clamp(CameraX_upvr.Value * 0.5, 45, math.huge) then
+			end
+			HumanoidRootPart_upvr.AssemblyLinearVelocity = (Vector3.new(HumanoidRootPart_upvr.AssemblyLinearVelocity.X, math.clamp(CameraX_upvr.Value * 0.5, (-math.huge), -45), HumanoidRootPart_upvr.AssemblyLinearVelocity.Z) + (HumanoidRootPart_upvr.CFrame.LookVector) * ((90 - math.abs(CameraX_upvr.Value)) * 0.5)) * 0.75 * Utils_upvr.Lerp(shared.multipliers.RailGrindMultiplier, 1, 0.5)
+			var43_upvw += math.clamp(HumanoidRootPart_upvr.AssemblyLinearVelocity.Magnitude / 65, 1, 5) * 5 * shared.multipliers.MomentumMultiplier * shared.multipliers.RailGrindMultiplier
+		end
+		Character_upvr.RailGrind:Pause()
+		any_GetEvent_result1_upvr_6:Fire("StartRailGrind")
+		any_GetEvent_result1_upvr_6:Fire("RailGrind", 0.25)
+		any_GetEvent_result1_upvr_5:Fire("EndRailGrind", HumanoidRootPart_upvr, 0.25, true)
+		clone_upvw.Sparks.Enabled = false
+		clone_upvw.Sparks:SetAttribute("Enabled", false)
+		AlignPosition_upvw.Enabled = false
+		AlignPosition_upvw.RigidityEnabled = false
+		Attachment_upvw_2.CFrame = CFrame.new()
+		Attachment_upvw.CFrame = CFrame.new()
+		Attachment_upvw.Parent = HumanoidRootPart_upvr
+		time_result1_2_upvw = time() + 0.2
+		shared.railGrinding = false
+		var37_upvw = nil
+	end
+	function RailFling() -- Line 648
+		--[[ Upvalues[10]:
+			[1]: Utils_upvr (readonly)
+			[2]: HumanoidRootPart_upvr (readonly)
+			[3]: CameraX_upvr (readonly)
+			[4]: var43_upvw (read and write)
+			[5]: any_GetEvent_result1_upvr_6 (readonly)
+			[6]: any_GetEvent_result1_upvr_4 (readonly)
+			[7]: any_GetEvent_result1_upvr_5 (readonly)
+			[8]: clone_upvw (read and write)
+			[9]: time_result1_2_upvw (read and write)
+			[10]: var37_upvw (read and write)
+		]]
+		Utils_upvr.ShakeCamera(10)
+		HumanoidRootPart_upvr.AssemblyLinearVelocity = (HumanoidRootPart_upvr.CFrame.LookVector + HumanoidRootPart_upvr.CFrame.UpVector * 0.2) * ((90 - math.abs(CameraX_upvr.Value)) / 90) ^ 0.75 * 170 * Utils_upvr.Lerp(shared.multipliers.RailFlingMultiplier, 1, 0.5)
+		var43_upvw += math.clamp(HumanoidRootPart_upvr.AssemblyLinearVelocity.Magnitude / 65, 1, 5) * 5 * shared.multipliers.MomentumMultiplier * shared.multipliers.RailFlingMultiplier
+		any_GetEvent_result1_upvr_6:Fire("Roll", 0.25)
+		any_GetEvent_result1_upvr_4:Fire("RailFling")
+		any_GetEvent_result1_upvr_5:Fire("RailFling", HumanoidRootPart_upvr, 0.25, true)
+		clone_upvw.Sparks:Emit(50)
+		time_result1_2_upvw = time() + 1
+		shared.railGrinding = false
+		var37_upvw = nil
+	end
+	function AttachToRail(arg1, arg2) -- Line 668
+		--[[ Upvalues[14]:
+			[1]: var32_upvw (read and write)
+			[2]: time_result1_2_upvw (read and write)
+			[3]: Utils_upvr (readonly)
+			[4]: any_GetEvent_result1_upvr_4 (readonly)
+			[5]: any_GetEvent_result1_upvr_5 (readonly)
+			[6]: HumanoidRootPart_upvr (readonly)
+			[7]: Character_upvr (readonly)
+			[8]: clone_upvw (read and write)
+			[9]: var30_upvw (read and write)
+			[10]: var38_upvw (read and write)
+			[11]: Attachment_upvw (read and write)
+			[12]: Attachment_upvw_2 (read and write)
+			[13]: AlignPosition_upvw (read and write)
+			[14]: var37_upvw (read and write)
+		]]
+		-- KONSTANTWARNING: Variable analysis failed. Output will have some incorrect variable assignments
+		local var134
+		if var32_upvw then
+		else
+			if shared.multipliers.DisableRailGrinding then return end
+			if arg2 then
+				time_result1_2_upvw = time() + 0.015
+			else
+				if Utils_upvr.InCooldown("RailGrind") then return end
+				Utils_upvr.ShakeCamera(4.5)
+				any_GetEvent_result1_upvr_4:Fire("StartRailGrind")
+				any_GetEvent_result1_upvr_4:Fire("RailGrind")
+				var134 = 0.25
+				any_GetEvent_result1_upvr_5:Fire("StartRailGrind", HumanoidRootPart_upvr, var134, true)
+				Character_upvr.RailGrind.PlaybackSpeed = 1.1
+				Character_upvr.RailGrind:Resume()
+				clone_upvw.Sparks:Emit(25)
+			end
+			clone_upvw.Sparks.Enabled = true
+			clone_upvw.Sparks:SetAttribute("Enabled", true)
+			var30_upvw = "rail grind"
+			var134 = HumanoidRootPart_upvr
+			var38_upvw = math.clamp(var134.AssemblyLinearVelocity.Magnitude / 30, 0.8, 2.5)
+			local Parent_2 = arg1.Instance.Parent
+			var134 = Parent_2.Size
+			if var134.Y < Parent_2.Size.X then
+				var134 = Parent_2.Size
+				if var134.Z < Parent_2.Size.X then
+					-- KONSTANTWARNING: GOTO [144] #101
+				end
+			end
+			var134 = Parent_2.Size
+			if var134.X < Parent_2.Size.Y then
+				var134 = Parent_2.Size
+				if var134.Z < Parent_2.Size.Y then
+					local const_string = 'Y'
+				end
+			end
+			var134 = CFrame.new()
+			Attachment_upvw_2.CFrame = var134
+			var134 = CFrame.new()
+			Attachment_upvw.CFrame = var134
+			Attachment_upvw.Parent = Parent_2
+			local function INLINED_5() -- Internal function, doesn't exist in bytecode
+				var134 = Attachment_upvw.WorldPosition
+				return var134
+			end
+			if not arg2 or not INLINED_5() then
+				var134 = arg1.Position
+			end
+			Attachment_upvw.WorldPosition = var134
+			if const_string == 'X' then
+				var134 = Attachment_upvw.Position
+				var134 *= Vector3.new(1, 0, 0)
+				Attachment_upvw.Position = var134
+			elseif const_string == 'Y' then
+				var134 = Attachment_upvw.Position
+				var134 *= Vector3.new(0, 1, 0)
+				Attachment_upvw.Position = var134
+			else
+				var134 = Attachment_upvw.Position
+				var134 *= Vector3.new(0, 0, 1)
+				Attachment_upvw.Position = var134
+			end
+			var134 = Utils_upvr
+			var134 = "RailGrind"
+			var134.ApplyCooldown(var134)
+			var134 = Vector3.new(0, -4, 0.5)
+			Attachment_upvw_2.Position = var134
+			var134 = (HumanoidRootPart_upvr.CFrame - HumanoidRootPart_upvr.CFrame.Position + Attachment_upvw.WorldPosition) * CFrame.new(-Attachment_upvw_2.Position)
+			HumanoidRootPart_upvr.CFrame = var134
+			var134 = true
+			AlignPosition_upvw.RigidityEnabled = var134
+			var134 = 175
+			AlignPosition_upvw.Responsiveness = var134
+			var134 = 10000
+			AlignPosition_upvw.MaxForce = var134
+			var134 = true
+			AlignPosition_upvw.Enabled = var134
+			var37_upvw = Parent_2
+			var134 = true
+			shared.railGrinding = var134
+		end
+	end
+	function ReleaseZipline(arg1) -- Line 735
+		--[[ Upvalues[11]:
+			[1]: var41_upvw (read and write)
+			[2]: any_GetEvent_result1_upvr_6 (readonly)
+			[3]: Utils_upvr (readonly)
+			[4]: HumanoidRootPart_upvr (readonly)
+			[5]: AlignPosition_upvw (read and write)
+			[6]: Attachment_upvw_2 (read and write)
+			[7]: Attachment_upvw (read and write)
+			[8]: clone_upvw_2 (read and write)
+			[9]: var42_upvw (read and write)
+			[10]: Character_upvr (readonly)
+			[11]: CurrentCamera_upvr (readonly)
+		]]
+		if not var41_upvw then
+		else
+			any_GetEvent_result1_upvr_6:Fire("ZiplineEnter", 0.25)
+			any_GetEvent_result1_upvr_6:Fire("Ziplining", 0.25)
+			Utils_upvr.PlaySound("EndZipline", HumanoidRootPart_upvr, 0.1, true)
+			AlignPosition_upvw.Enabled = false
+			Attachment_upvw_2.CFrame = CFrame.new()
+			Attachment_upvw.CFrame = CFrame.new()
+			Attachment_upvw.Parent = HumanoidRootPart_upvr
+			clone_upvw_2.Smoke.Enabled = false
+			clone_upvw_2.Sparks.Enabled = false
+			clone_upvw_2.IgniteLight.Enabled = false
+			clone_upvw_2.Smoke:SetAttribute("Enabled", false)
+			clone_upvw_2.Sparks:SetAttribute("Enabled", false)
+			clone_upvw_2.IgniteLight:SetAttribute("Enabled", false)
+			if var42_upvw then
+				clone_upvw_2["Ignite"..1].Enabled = false
+				clone_upvw_2["Ignite"..1]:SetAttribute("Enabled", false)
+				clone_upvw_2["Ignite"..2].Enabled = false
+				clone_upvw_2["Ignite"..2]:SetAttribute("Enabled", false)
+				clone_upvw_2["Ignite"..3].Enabled = false
+				clone_upvw_2["Ignite"..3]:SetAttribute("Enabled", false)
+				Utils_upvr.PlaySound("ZiplineExtinguish", HumanoidRootPart_upvr, 0.1)
+			end
+			var42_upvw = false
+			Character_upvr.Zipline:Pause()
+			var41_upvw.Parent:Destroy()
+			var41_upvw:Destroy()
+			var41_upvw = nil
+			shared.ziplining = false
+			if arg1 then
+				local var140 = HumanoidRootPart_upvr
+				var140.AssemblyLinearVelocity += CurrentCamera_upvr.CFrame.LookVector * 50 * Vector3.new(1, 0.30000, 0)
+			end
+			Utils_upvr.ApplyCooldown("Zipline")
+		end
+	end
+	function AttachZipline() -- Line 773
+		--[[ Upvalues[12]:
+			[1]: Utils_upvr (readonly)
+			[2]: var32_upvw (read and write)
+			[3]: var41_upvw (read and write)
+			[4]: AlignPosition_upvw (read and write)
+			[5]: HumanoidRootPart_upvr (readonly)
+			[6]: time_result1_3_upvw (read and write)
+			[7]: any_GetEvent_result1_upvr_4 (readonly)
+			[8]: Character_upvr (readonly)
+			[9]: Attachment_upvw (read and write)
+			[10]: Attachment_upvw_2 (read and write)
+			[11]: clone_upvw_2 (read and write)
+			[12]: var42_upvw (read and write)
+		]]
+		if Utils_upvr.InCooldown("Zipline") then
+		else
+			if shared.multipliers.DisableZiplining or var32_upvw then return end
+			if not var41_upvw and not AlignPosition_upvw.Enabled then
+				for _, v_5 in workspace:GetPartBoundsInRadius(HumanoidRootPart_upvr.Position, 5), nil do
+					if v_5.Parent and v_5.Parent:GetAttribute("Zipline") then
+						Utils_upvr.ApplyCooldown("Zipline")
+						time_result1_3_upvw = time() + 0.5
+						for _, v_6 in pairs(v_5.Parent:GetChildren()) do
+							if v_6.Name == "ZiplinePart" then
+								table.insert({}, v_6)
+							end
+						end
+						Utils_upvr.PlaySound("StartZipline", HumanoidRootPart_upvr, 0.1, true)
+						any_GetEvent_result1_upvr_4:Fire("Ziplining", 0.2)
+						any_GetEvent_result1_upvr_4:Fire("ZiplineEnter", 0)
+						Character_upvr.Zipline:Resume()
+						local Part = Instance.new("Part", Character_upvr)
+						Part.CFrame = HumanoidRootPart_upvr.CFrame
+						Part.AssemblyLinearVelocity = HumanoidRootPart_upvr.AssemblyLinearVelocity
+						Part.CanCollide = false
+						Part.Transparency = 1
+						Attachment_upvw.Parent = Part
+						Attachment_upvw_2.CFrame = CFrame.new(0, 2.5, 0)
+						AlignPosition_upvw.MaxForce = 10000
+						AlignPosition_upvw.Enabled = true
+						clone_upvw_2.Sparks:Emit(3)
+						clone_upvw_2.Sparks.Rate = 0
+						clone_upvw_2.Smoke.Rate = 0
+						var42_upvw = false
+						local PrismaticConstraint = Instance.new("PrismaticConstraint")
+						PrismaticConstraint.Attachment0 = v_5.Parent.ZipPart:FindFirstChild("TopAttachment")
+						PrismaticConstraint.Attachment1 = Attachment_upvw
+						PrismaticConstraint.LimitsEnabled = true
+						PrismaticConstraint.UpperLimit = v_5.Parent.ZipPart.Size.Z
+						PrismaticConstraint.Parent = Part
+						var41_upvw = PrismaticConstraint
+						shared.ziplining = true
+						return
+					end
+				end
+				return
+			end
+			if var41_upvw then
+				ReleaseZipline(true)
+			end
+		end
+	end
+	function ReleaseOpportunities(arg1) -- Line 833
+		--[[ Upvalues[4]:
+			[1]: var32_upvw (read and write)
+			[2]: var34_upvw (read and write)
+			[3]: var37_upvw (read and write)
+			[4]: var41_upvw (read and write)
+		]]
+		if not arg1 then
+			var32_upvw = true
+			task.spawn(function() -- Line 836
+				--[[ Upvalues[1]:
+					[1]: var32_upvw (copied, read and write)
+				]]
+				task.wait(2)
+				var32_upvw = false
+			end)
+		end
+		shared.tiltSwinging = nil
+		if var34_upvw then
+			ReleaseRope(true)
+		end
+		if var34_upvw then
+			ReleaseWallrun()
+		end
+		if var37_upvw then
+			ReleaseRail(true)
+		end
+		if var41_upvw and not shared.emoteData then
+			ReleaseZipline()
+		end
+	end
+	function Roll(arg1) -- Line 870
+		--[[ Upvalues[13]:
+			[1]: Utils_upvr (readonly)
+			[2]: var49_upvw (read and write)
+			[3]: LockMoveVector_upvr (readonly)
+			[4]: var48_upvw (read and write)
+			[5]: LocalPlayer_upvr (readonly)
+			[6]: any_GetEvent_result1_upvr_3 (readonly)
+			[7]: const_number_upvw (read and write)
+			[8]: ReplicatedStorage_upvr (readonly)
+			[9]: any_GetEvent_result1_upvr_5 (readonly)
+			[10]: HumanoidRootPart_upvr (readonly)
+			[11]: MoveVector_upvr (readonly)
+			[12]: any_GetEvent_result1_upvr_4 (readonly)
+			[13]: Humanoid_upvr (readonly)
+		]]
+		-- KONSTANTERROR: [0] 1. Error Block 81 start (CF ANALYSIS FAILED)
+		local var153
+		if shared.emoteData then
+			var153 = shared.emoteData
+			if not var153.Unrestrictive then return end
+		end
+		var153 = shared.multipliers
+		if var153.DisableRolling then return end
+		var153 = Utils_upvr
+		var153 = "Roll"
+		if var153.InCooldown(var153) then return end
+		var49_upvw = -99
+		LockMoveVector_upvr:SetAttribute("ForceVector", nil)
+		var153 = true
+		LockMoveVector_upvr.Value = var153
+		local time_result1_6 = time()
+		var48_upvw = time_result1_6
+		var153 = 0.1
+		if arg1 >= var153 then
+			time_result1_6 = false
+		else
+			time_result1_6 = true
+		end
+		local function INLINED_7() -- Internal function, doesn't exist in bytecode
+			var153 = 1.3 + ((0.1 - arg1) * 3.5) ^ 0.85
+			return var153
+		end
+		if not time_result1_6 or not INLINED_7() then
+			var153 = 1.3
+		end
+		var153 *= shared.multipliers.RollSpeedMultiplier
+		-- KONSTANTERROR: [0] 1. Error Block 81 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [67] 51. Error Block 16 start (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [67] 51. Error Block 16 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [73] 56. Error Block 17 start (CF ANALYSIS FAILED)
+		any_GetEvent_result1_upvr_3:FireServer("RollExpert")
+		-- KONSTANTERROR: [73] 56. Error Block 17 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [78] 60. Error Block 18 start (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [78] 60. Error Block 18 end (CF ANALYSIS FAILED)
+	end
+	function StopSlide() -- Line 957
+		--[[ Upvalues[7]:
+			[1]: Character_upvr (readonly)
+			[2]: var52_upvw (read and write)
+			[3]: LockMoveVector_upvr (readonly)
+			[4]: TweenService_upvr (readonly)
+			[5]: var50_upvw (read and write)
+			[6]: Humanoid_upvr (readonly)
+			[7]: any_GetEvent_result1_upvr_6 (readonly)
+		]]
+		shared.sliding = false
+		Character_upvr:SetAttribute("Sliding", false)
+		var52_upvw = time() + 0.1
+		LockMoveVector_upvr:SetAttribute("ForceVector", nil)
+		LockMoveVector_upvr.Value = false
+		TweenService_upvr:Create(Character_upvr.Slide, TweenInfo.new(0.75), {
+			Volume = 0;
+		}):Play()
+		task.spawn(function() -- Line 966
+			--[[ Upvalues[1]:
+				[1]: Character_upvr (copied, readonly)
+			]]
+			task.wait(0.8)
+			if Character_upvr.Slide.Volume <= 0 then
+				Character_upvr.Slide:Pause()
+			end
+		end)
+		var50_upvw = time() - 3
+		shared.boosts.SlideRollTransfer = nil
+		shared.boosts.Roll = nil
+		Humanoid_upvr.HipHeight = 0
+		any_GetEvent_result1_upvr_6:Fire("Slide", 0.1)
+	end
+	function Slide() -- Line 984
+		--[[ Upvalues[7]:
+			[1]: Utils_upvr (readonly)
+			[2]: var50_upvw (read and write)
+			[3]: Character_upvr (readonly)
+			[4]: TweenService_upvr (readonly)
+			[5]: LockMoveVector_upvr (readonly)
+			[6]: Humanoid_upvr (readonly)
+			[7]: any_GetEvent_result1_upvr_4 (readonly)
+		]]
+		if shared.multipliers.DisableSliding then
+		else
+			if Utils_upvr.InCooldown("Slide") then return end
+			var50_upvw = time()
+			shared.sliding = true
+			Character_upvr:SetAttribute("Sliding", true)
+			Character_upvr.Slide:Resume()
+			TweenService_upvr:Create(Character_upvr.Slide, TweenInfo.new(0.5), {
+				Volume = 1;
+			}):Play()
+			LockMoveVector_upvr:SetAttribute("ForceVector", nil)
+			LockMoveVector_upvr.Value = true
+			Humanoid_upvr.HipHeight = 0.2
+			any_GetEvent_result1_upvr_4:Fire("Slide", 0.1)
+			any_GetEvent_result1_upvr_4:Fire("SlideEnter", 0.1)
+			Utils_upvr.ApplyCooldown("Slide")
+		end
+	end
+	local time_result1_8_upvw = time()
+	local Head_upvr = Character_upvr:WaitForChild("Head")
+	local var160_upvw
+	local time_result1_5_upvw = time()
+	local CameraY_upvr = values:WaitForChild("CameraY")
+	local var163_upvw
+	local time_result1_upvw_2 = time()
+	local time_result1_4_upvw = time()
+	local const_number_upvw_2 = 60
+	local Debug_upvr = PlayerGui:WaitForChild("Debug")
+	local SpeedContainer_upvr_2 = PlayerGui:WaitForChild("MovementStats"):WaitForChild("Container"):WaitForChild("SpeedContainer")
+	local SpeedContainer_upvr = PlayerGui:WaitForChild("Stats"):WaitForChild("BottomLeft"):WaitForChild("SpeedContainer")
+	local Speedometer_upvr = PlayerGui:WaitForChild("Stats"):WaitForChild("Speedometer")
+	function MoveUpdate(arg1) -- Line 1007
+		--[[ Upvalues[53]:
+			[1]: var32_upvw (read and write)
+			[2]: Humanoid_upvr (readonly)
+			[3]: Utils_upvr (readonly)
+			[4]: var53_upvw (read and write)
+			[5]: var48_upvw (read and write)
+			[6]: MoveVector_upvr (readonly)
+			[7]: var52_upvw (read and write)
+			[8]: time_result1_8_upvw (read and write)
+			[9]: Head_upvr (readonly)
+			[10]: time_result1_7_upvw (read and write)
+			[11]: var41_upvw (read and write)
+			[12]: HumanoidRootPart_upvr (readonly)
+			[13]: Character_upvr (readonly)
+			[14]: var42_upvw (read and write)
+			[15]: clone_upvw_2 (read and write)
+			[16]: LocalPlayer_upvr (readonly)
+			[17]: any_GetEvent_result1_upvr_3 (readonly)
+			[18]: AlignPosition_upvw (read and write)
+			[19]: time_result1_3_upvw (read and write)
+			[20]: Attachment_upvw_2 (read and write)
+			[21]: Attachment_upvw (read and write)
+			[22]: var31_upvw (read and write)
+			[23]: var43_upvw (read and write)
+			[24]: var44_upvw (read and write)
+			[25]: var160_upvw (read and write)
+			[26]: var45_upvw (read and write)
+			[27]: var54_upvw (read and write)
+			[28]: var34_upvw (read and write)
+			[29]: time_result1_5_upvw (read and write)
+			[30]: var40_upvw (read and write)
+			[31]: RaycastParams_new_result1_upvr (readonly)
+			[32]: time_result1_upvw (read and write)
+			[33]: var50_upvw (read and write)
+			[34]: var51_upvw (read and write)
+			[35]: var37_upvw (read and write)
+			[36]: time_result1_2_upvw (read and write)
+			[37]: CameraY_upvr (readonly)
+			[38]: CameraX_upvr (readonly)
+			[39]: clone_upvw (read and write)
+			[40]: var163_upvw (read and write)
+			[41]: var38_upvw (read and write)
+			[42]: CurrentCamera_upvr (readonly)
+			[43]: var35_upvw (read and write)
+			[44]: time_result1_upvw_2 (read and write)
+			[45]: any_GetEvent_result1_upvr_5 (readonly)
+			[46]: time_result1_4_upvw (read and write)
+			[47]: const_number_upvw_2 (read and write)
+			[48]: Debug_upvr (readonly)
+			[49]: SpeedContainer_upvr_2 (readonly)
+			[50]: SpeedContainer_upvr (readonly)
+			[51]: Speedometer_upvr (readonly)
+			[52]: var47_upvw (read and write)
+			[53]: const_number_upvw (read and write)
+		]]
+		-- KONSTANTWARNING: Variable analysis failed. Output will have some incorrect variable assignments
+		-- KONSTANTERROR: [0] 1. Error Block 606 start (CF ANALYSIS FAILED)
+		if shared.multipliers.DisableAllUtgMovement or var32_upvw then return end
+		if shared.playMode ~= nil then return end
+		local var207 = math.min(arg1, 1) * 60
+		local var208
+		if not Utils_upvr.IsKeybindDown("slide") and not var53_upvw then
+			var208 = false
+		else
+			var208 = not shared.sliding
+			if var208 then
+				var208 = not shared.multipliers.DisableCrouching
+				if var208 then
+					var208 = false
+					if Humanoid_upvr.FloorMaterial ~= Enum.Material.Air then
+						if var48_upvw + 1 >= time() then
+							var208 = false
+						else
+							var208 = true
+						end
+					end
+				end
+			end
+		end
+		shared.crouching = var208
+		if shared.options.Controls.SprintMode == 1 and Utils_upvr.IsKeybindDown("run") then
+			-- KONSTANTWARNING: GOTO [127] #87
+		end
+		local var209
+		if shared.options.Controls.SprintMode == 2 and not Utils_upvr.IsKeybindDown("run") then
+			var209 = false
+		elseif shared.options.Controls.SprintMode == 3 and not shared.sprintToggle then
+			var209 = false
+		end
+		local var210
+		local function INLINED_10() -- Internal function, doesn't exist in bytecode
+			var210 = shared.multipliers.RunInAllDirections
+			return var210
+		end
+		if 0.1 < MoveVector_upvr.Value.Magnitude and (MoveVector_upvr.Value.Z < -0.25 or INLINED_10()) then
+			var210 = not shared.multipliers.DisableSprinting
+			local function INLINED_11() -- Internal function, doesn't exist in bytecode
+				var210 = shared.multipliers.DisableWalking
+				return var210
+			end
+			if var210 and (var209 or INLINED_11()) then
+				var210 = not var208
+			end
+		end
+		shared.sprinting = var210
+		if shared.sliding or time() < var52_upvw then
+		end
+		if var208 then
+		end
+		for i_3, v_2 in shared.boosts do
+			for i_4, v_3 in v_2 do
+				if i_4 == "Speed" then
+				elseif i_4 == "Accel" then
+				elseif i_4 == "Jump" then
+				elseif i_4 == "Expire" and v_3 < time() then
+					shared.boosts[i_3] = nil
+				end
+			end
+		end
+		if Humanoid_upvr:GetState() == Enum.HumanoidStateType.Climbing or shared.touchingTruss then
+			time_result1_8_upvw = time() + 1
+		end
+		if time_result1_8_upvw >= time() then
+		else
+		end
+		Head_upvr.CanCollide = true
+		if time_result1_7_upvw >= time() then
+		else
+		end
+		Humanoid_upvr:SetStateEnabled(Enum.HumanoidStateType.Climbing, true)
+		if time() >= time_result1_7_upvw then
+		end
+		-- KONSTANTERROR: [0] 1. Error Block 606 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [590] 426. Error Block 93 start (CF ANALYSIS FAILED)
+		AlignPosition_upvw.MaxForce = Utils_upvr.Lerp(3500, 10000, 1 - math.clamp(time_result1_3_upvw + 0.5 - time(), 0, 1))
+		-- KONSTANTERROR: [590] 426. Error Block 93 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [655] 476. Error Block 557 start (CF ANALYSIS FAILED)
+		local var212 = var41_upvw
+		if Utils_upvr.InCooldown("Zipline") then
+			var212 = 3
+		else
+			var212 = 1
+		end
+		-- KONSTANTERROR: [655] 476. Error Block 557 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [664] 483. Error Block 470 start (CF ANALYSIS FAILED)
+		ReleaseZipline()
+		-- KONSTANTERROR: [664] 483. Error Block 470 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [667] 485. Error Block 611 start (CF ANALYSIS FAILED)
+		local var213
+		if 0.1 < MoveVector_upvr.Value.Magnitude then
+			if not var31_upvw then
+				local var214 = 0.0425 * shared.multipliers.MomentumDecay
+				if Humanoid_upvr.FloorMaterial == Enum.Material.Air then
+					var214 = 0.0375 * shared.multipliers.MomentumMidair
+				end
+				local var215 = 0.06 * shared.multipliers.FrictionDecay
+				if Humanoid_upvr.FloorMaterial == Enum.Material.Air then
+					var215 = 0.06 * shared.multipliers.FrictionMidair
+				end
+				var43_upvw = math.clamp(var43_upvw + -var214 * var207, 0, 32 * shared.multipliers.MomentumMultiplier)
+				var44_upvw = math.clamp(var44_upvw + -var215 * var207, 0, 16)
+				if not shared.multipliers.DisableMomentum then
+					var213 += var43_upvw * shared.multipliers.MomentumSpeed
+				end
+				if not shared.multipliers.DisableFriction then
+					var213 += -(var44_upvw * shared.multipliers.FrictionSpeed)
+					local var216 = 8 * shared.multipliers.WalkSpeedMultiplier * v_3 + var43_upvw * shared.multipliers.MomentumSpeed + -(var44_upvw * shared.multipliers.FrictionSpeed)
+				end
+			end
+			var214 = nil
+			local var217 = var214
+			var215 = nil
+			local var218 = var215
+			local var219 = (var207 * 0.2 * shared.multipliers.AccelerationMultiplier) * (1 * v_3)
+			if Humanoid_upvr.FloorMaterial ~= Enum.Material.Air then
+				if var210 or var216 < Humanoid_upvr.WalkSpeed then
+					if not var210 then
+						var219 = var207 * -0.5
+					end
+					var217 = var216
+					var218 = 32 * shared.multipliers.RunSpeedMultiplier * v_3 + var43_upvw * shared.multipliers.MomentumSpeed + -(var44_upvw * shared.multipliers.FrictionSpeed)
+				else
+					var217 = var213
+					var218 = var216
+				end
+			elseif var210 then
+				var217 = var216
+				var218 = 32 * shared.multipliers.RunSpeedMultiplier * v_3 + var43_upvw * shared.multipliers.MomentumSpeed + -(var44_upvw * shared.multipliers.FrictionSpeed)
+			else
+				var217 = var213
+				var218 = var216
+			end
+			Humanoid_upvr.WalkSpeed = math.clamp(Humanoid_upvr.WalkSpeed + var219, var217, math.max(var218, var217))
+			Humanoid_upvr.JumpPower = math.clamp(Humanoid_upvr.JumpPower + var207 * 0.2, (16 * shared.multipliers.JumpPowerMultiplier) * (0.925 * shared.multipliers.SlideJumpMultiplier) * v_3, (28 * shared.multipliers.JumpPowerMultiplier) * (0.925 * shared.multipliers.SlideJumpMultiplier) * v_3)
+		else
+			-- KONSTANTERROR: Expression was reused, decompilation is incorrect
+			Humanoid_upvr.JumpPower = (16 * shared.multipliers.JumpPowerMultiplier) * (0.925 * shared.multipliers.SlideJumpMultiplier) * v_3
+			if Humanoid_upvr.FloorMaterial ~= Enum.Material.Air then
+				Humanoid_upvr.WalkSpeed = var216
+			end
+			var43_upvw = 0
+		end
+		if shared.emoteData and not shared.emoteData.Unrestrictive then
+			if not var160_upvw then
+				ReleaseOpportunities(true)
+			end
+			Humanoid_upvr.WalkSpeed = shared.emoteData.WalkSpeed or 0
+			Humanoid_upvr.JumpPower = shared.emoteData.JumpPower or 0
+		end
+		local emoteData = shared.emoteData
+		if emoteData then
+			emoteData = not shared.emoteData.Unrestrictive
+		end
+		var160_upvw = emoteData
+		if HumanoidRootPart_upvr.AssemblyLinearVelocity.Y < -5 then
+			var45_upvw = HumanoidRootPart_upvr.AssemblyLinearVelocity.Y
+		else
+			var45_upvw = Utils_upvr.Lerp(var45_upvw, HumanoidRootPart_upvr.AssemblyLinearVelocity.Y, Utils_upvr.DeltaLerp(4, arg1))
+		end
+		-- KONSTANTERROR: [667] 485. Error Block 611 end (CF ANALYSIS FAILED)
+	end
+	local var221_upvw = -99
+	function JumpRequest() -- Line 1671
+		--[[ Upvalues[12]:
+			[1]: var221_upvw (read and write)
+			[2]: var32_upvw (read and write)
+			[3]: Humanoid_upvr (readonly)
+			[4]: var40_upvw (read and write)
+			[5]: var34_upvw (read and write)
+			[6]: HumanoidRootPart_upvr (readonly)
+			[7]: RaycastParams_new_result1_upvr (readonly)
+			[8]: Utils_upvr (readonly)
+			[9]: var33_upvw (read and write)
+			[10]: var47_upvw (read and write)
+			[11]: AlignPosition_upvw (read and write)
+			[12]: var37_upvw (read and write)
+		]]
+		if time() < var221_upvw then
+		else
+			if shared.emoteData and not shared.emoteData.Unrestrictive then return end
+			if shared.multipliers.DisableAllUtgMovement or var32_upvw then return end
+			if shared.playMode ~= nil then return end
+			var221_upvw = time() + 0.1
+			Humanoid_upvr.UseJumpPower = true
+			local var239 = false
+			if not var40_upvw then
+				local var240
+				if not var34_upvw then
+					var240 = nil
+					for i_8 = 0.5, 2, 0.25 do
+						if not var240 then
+							local Ray_new_result1 = Ray.new(HumanoidRootPart_upvr.Position + HumanoidRootPart_upvr.CFrame.LookVector * i_8 + HumanoidRootPart_upvr.CFrame.UpVector * 2.75, -HumanoidRootPart_upvr.CFrame.UpVector * 3.25)
+							var240 = workspace:Raycast(Ray_new_result1.Origin, Ray_new_result1.Direction, RaycastParams_new_result1_upvr)
+						end
+					end
+					if shared.options.Misc.DebugRaycast then
+						local var242 = Ray_new_result1
+						if var242 then
+							var242 = Ray_new_result1.Origin
+						end
+						local var243 = Ray_new_result1
+						if var243 then
+							var243 = Ray_new_result1.Direction
+						end
+						local var244 = var240
+						if var244 then
+							var244 = var240.Position
+						end
+						Utils_upvr.DebugRaycast(var242, var243, var244, Color3.new(1, 0, 1), 3)
+					end
+					if var240 then
+						local Ray_new_result1_2 = Ray.new(HumanoidRootPart_upvr.Position + Vector3.new(0, 1.25, 0) - HumanoidRootPart_upvr.CFrame.LookVector * 2.5, HumanoidRootPart_upvr.CFrame.LookVector * 3)
+						local workspace_Raycast_result1_4 = workspace:Raycast(Ray_new_result1_2.Origin, Ray_new_result1_2.Direction, RaycastParams_new_result1_upvr)
+						if shared.options.Misc.DebugRaycast then
+							local var247 = workspace_Raycast_result1_4
+							if var247 then
+								var247 = workspace_Raycast_result1_4.Position
+							end
+							Utils_upvr.DebugRaycast(Ray_new_result1_2.Origin, Ray_new_result1_2.Direction, var247, Color3.new(1, 0, 0), 3)
+						end
+						if not workspace_Raycast_result1_4 then
+							if var240.Instance:GetAttribute("SwingBar") and not var33_upvw then
+								var239 = true
+								DoSwing(var240)
+							elseif not var240.Instance:GetAttribute("NoClimb") then
+								local var248 = true
+								if shared.multipliers.FixVaultLadders then
+									local Ray_new_result1_3 = Ray.new(HumanoidRootPart_upvr.Position + Vector3.new(0, 2.5, 0) - HumanoidRootPart_upvr.CFrame.LookVector * 1.25, HumanoidRootPart_upvr.CFrame.LookVector * 4)
+									local workspace_Raycast_result1_3 = workspace:Raycast(Ray_new_result1_3.Origin, Ray_new_result1_3.Direction, RaycastParams_new_result1_upvr)
+									if shared.options.Misc.DebugRaycast then
+										local var251 = workspace_Raycast_result1_3
+										if var251 then
+											var251 = workspace_Raycast_result1_3.Position
+										end
+										Utils_upvr.DebugRaycast(Ray_new_result1_3.Origin, Ray_new_result1_3.Direction, var251, Color3.new(1, 1, 0), 3)
+									end
+									if workspace_Raycast_result1_3 then
+										var248 = false
+									end
+								end
+								if var248 then
+									var239 = true
+									var47_upvw = math.abs(var240.Position.Y - HumanoidRootPart_upvr.Position.Y)
+									Vault(math.abs(var240.Position.Y - HumanoidRootPart_upvr.Position.Y))
+								end
+							end
+						end
+					end
+				end
+			end
+			if var34_upvw then
+				if AlignPosition_upvw.Enabled then
+					ReleaseRope()
+				end
+			end
+			if var40_upvw then
+				ReleaseWallrun(true)
+			elseif not var239 then
+				if Humanoid_upvr.FloorMaterial == Enum.Material.Air then
+					if not Utils_upvr.InCooldown("Wallrun") then
+						WallrunCheck()
+					end
+				end
+			end
+			if shared.sliding then
+				StopSlide()
+			end
+			if var37_upvw then
+				if AlignPosition_upvw.Enabled then
+					ReleaseRail()
+				end
+			end
+			AttachZipline()
+		end
+	end
+	local Air_upvw = Enum.Material.Air
+	function FloorChanged() -- Line 1773
+		--[[ Upvalues[9]:
+			[1]: Air_upvw (read and write)
+			[2]: Humanoid_upvr (readonly)
+			[3]: ReplicatedStorage_upvr (readonly)
+			[4]: var45_upvw (read and write)
+			[5]: any_GetEvent_result1_upvr_5 (readonly)
+			[6]: HumanoidRootPart_upvr (readonly)
+			[7]: var49_upvw (read and write)
+			[8]: Utils_upvr (readonly)
+			[9]: var51_upvw (read and write)
+		]]
+		if Air_upvw == Enum.Material.Air then
+			if Humanoid_upvr.FloorMaterial ~= Enum.Material.Air then
+				ReplicatedStorage_upvr.Sounds.FallLand.Volume = var45_upvw * -0.03125 + 1.25
+				ReplicatedStorage_upvr.Sounds.FallLand.PlaybackSpeed = var45_upvw * -0.025
+				if var45_upvw < -40 then
+					any_GetEvent_result1_upvr_5:Fire("FallLand", HumanoidRootPart_upvr, 0.15, true)
+					local var253 = time() - var49_upvw
+					if var253 < 1.25 then
+						Roll(var253)
+					else
+						Utils_upvr.ShakeCamera(3, math.abs(var45_upvw / 40))
+					end
+				else
+					any_GetEvent_result1_upvr_5:Fire("FallLand", HumanoidRootPart_upvr, 0.15, false)
+					if var45_upvw < 0 then
+						Utils_upvr.ShakeCamera(2, math.abs(var45_upvw / 55))
+					end
+				end
+			end
+		end
+		if Humanoid_upvr.FloorMaterial == Enum.Material.Air and shared.sliding then
+			var51_upvw = time()
+		end
+		Air_upvw = Humanoid_upvr.FloorMaterial
+	end
+	function SlideInput() -- Line 1815
+		--[[ Upvalues[6]:
+			[1]: Humanoid_upvr (readonly)
+			[2]: var49_upvw (read and write)
+			[3]: var43_upvw (read and write)
+			[4]: LockMoveVector_upvr (readonly)
+			[5]: var50_upvw (read and write)
+			[6]: MoveVector_upvr (readonly)
+		]]
+		-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [5] 4. Error Block 2 start (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [5] 4. Error Block 2 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [12] 8. Error Block 3 start (CF ANALYSIS FAILED)
+		do
+			return
+		end
+		-- KONSTANTERROR: [12] 8. Error Block 3 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [13] 9. Error Block 4 start (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [13] 9. Error Block 4 end (CF ANALYSIS FAILED)
+	end
+	function HumanoidJump() -- Line 1848
+		--[[ Upvalues[3]:
+			[1]: Humanoid_upvr (readonly)
+			[2]: Utils_upvr (readonly)
+			[3]: var43_upvw (read and write)
+		]]
+		if Humanoid_upvr.FloorMaterial ~= Enum.Material.Air and not Utils_upvr.InCooldown("Jump") then
+			Utils_upvr.ApplyCooldown("Jump")
+			var43_upvw -= 0.66
+		end
+	end
+	function InputBegan(arg1, arg2) -- Line 1858
+		--[[ Upvalues[1]:
+			[1]: Utils_upvr (readonly)
+		]]
+		-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [5] 4. Error Block 2 start (CF ANALYSIS FAILED)
+		do
+			return
+		end
+		-- KONSTANTERROR: [5] 4. Error Block 2 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [6] 5. Error Block 3 start (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [6] 5. Error Block 3 end (CF ANALYSIS FAILED)
+	end
+	function InputChanged(arg1, arg2) -- Line 1874
+	end
+	function InputEnded(arg1, arg2) -- Line 1887
+	end
+	function AddFriction(arg1) -- Line 1893
+		--[[ Upvalues[1]:
+			[1]: var44_upvw (read and write)
+		]]
+		if not arg1 then
+		else
+			if arg1 <= 0 then return end
+			var44_upvw += arg1
+		end
+	end
+	repeat
+		task.wait()
+	until shared.options
+	local var254_upvw
+	TouchGuiUTG.UTGButtons.SlideButton.InputBegan:connect(function(arg1) -- Line 1904
+		--[[ Upvalues[2]:
+			[1]: var254_upvw (read and write)
+			[2]: var53_upvw (read and write)
+		]]
+		if var254_upvw or arg1.UserInputType ~= Enum.UserInputType.Touch or arg1.UserInputState ~= Enum.UserInputState.Begin then
+		else
+			SlideInput()
+			var254_upvw = arg1
+			var53_upvw = true
+		end
+	end)
+	Utils_upvr.GetEvent("AddFriction").Event:Connect(AddFriction)
+	Utils_upvr.GetEvent("SlideInput").Event:Connect(SlideInput)
+	TouchGuiUTG.UTGButtons.SlideButton.InputEnded:connect(function(arg1) -- Line 1920
+		--[[ Upvalues[2]:
+			[1]: var254_upvw (read and write)
+			[2]: var53_upvw (read and write)
+		]]
+		if arg1 == var254_upvw then
+			var254_upvw = nil
+			var53_upvw = nil
+		end
+	end)
+	HumanoidRootPart_upvr.Touched:Connect(function(arg1) -- Line 1927
+		--[[ Upvalues[1]:
+			[1]: var54_upvw (read and write)
+		]]
+		if arg1:GetAttribute("Windforce") or arg1:GetAttribute("WindforceRelative") then
+			var54_upvw = arg1
+			shared.inWindzone = arg1
+		end
+	end)
+	HumanoidRootPart_upvr.TouchEnded:Connect(function(arg1) -- Line 1934
+		--[[ Upvalues[2]:
+			[1]: HumanoidRootPart_upvr (readonly)
+			[2]: var54_upvw (read and write)
+		]]
+		-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [5] 5. Error Block 2 start (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [5] 5. Error Block 2 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [10] 9. Error Block 20 start (CF ANALYSIS FAILED)
+		local _, _, _ = HumanoidRootPart_upvr:GetTouchingParts()
+		-- KONSTANTERROR: [10] 9. Error Block 20 end (CF ANALYSIS FAILED)
+	end)
+	Utils_upvr.GetEvent("JumpInput").Event:Connect(JumpRequest)
+	Utils_upvr.GetEvent("ReleaseOpportunities").Event:Connect(ReleaseOpportunities)
+	Humanoid_upvr:GetPropertyChangedSignal("FloorMaterial"):Connect(FloorChanged)
+	Humanoid_upvr.Jumping:Connect(HumanoidJump)
+	UserInputService.InputBegan:Connect(InputBegan)
+	UserInputService.InputChanged:Connect(InputChanged)
+	UserInputService.InputEnded:Connect(InputEnded)
+	game:GetService("RunService"):BindToRenderStep("move update", Enum.RenderPriority.Input.Value + 1, MoveUpdate)
+end
+
+-- path workspace.localplayer.scripts.movement.MovementAdditions(localscript)
+-- Decompiler will be improved VERY SOON!
+-- Decompiled with Konstant V2.1, a fast Luau decompiler made in Luau by plusgiant5 (https://discord.gg/brNTY8nX8t)
+-- Decompiled on 2025-12-01 14:03:50
+-- Luau version 6, Types version 3
+-- Time taken: 0.027637 seconds
+
+local Utils_upvr = require(game.ReplicatedFirst.Utils)
+local Character = game.Players.LocalPlayer.Character
+if not Character then
+	Character = game.Players.LocalPlayer.CharacterAdded:Wait()
+end
+local HumanoidRootPart_upvr = Character:WaitForChild("HumanoidRootPart")
+local values = Character:WaitForChild("values")
+local var6_upvw
+local TweenService_upvr = game:GetService("TweenService")
+local SoundService_upvr = game:GetService("SoundService")
+local TweenInfo_new_result1_upvr = TweenInfo.new(5)
+function ChangeZone() -- Line 47
+	--[[ Upvalues[4]:
+		[1]: var6_upvw (read and write)
+		[2]: TweenService_upvr (readonly)
+		[3]: SoundService_upvr (readonly)
+		[4]: TweenInfo_new_result1_upvr (readonly)
+	]]
+	-- KONSTANTWARNING: Variable analysis failed. Output will have some incorrect variable assignments
+	local var10 = var6_upvw
+	if var10 then
+		var10 = var6_upvw:FindFirstChildOfClass("ReverbSoundEffect")
+	end
+	local tbl = {}
+	if not var10 or not var10.DecayTime then
+	end
+	tbl.DecayTime = 0.1
+	if not var10 or not var10.Density then
+	end
+	tbl.Density = 0
+	if not var10 or not var10.Diffusion then
+	end
+	tbl.Diffusion = 0
+	if not var10 or not var10.DryLevel then
+	end
+	tbl.DryLevel = 0
+	if not var10 or not var10.WetLevel then
+	end
+	tbl.WetLevel = -80
+	local any_Create_result1_upvw = TweenService_upvr:Create(SoundService_upvr.master.physical.ZoneReverb, TweenInfo_new_result1_upvr, tbl)
+	any_Create_result1_upvw:Play()
+	any_Create_result1_upvw.Completed:Once(function() -- Line 57
+		--[[ Upvalues[1]:
+			[1]: any_Create_result1_upvw (read and write)
+		]]
+		any_Create_result1_upvw:Destroy()
+		any_Create_result1_upvw = nil
+	end)
+end
+local any_GetEvent_result1_upvr_2 = Utils_upvr.GetEvent("ContactDamage")
+local any_GetEvent_result1_upvr_4 = Utils_upvr.GetEvent("SoundEvent")
+local any_GetEvent_result1_upvr = Utils_upvr.GetEvent("AnimateEvent")
+local any_GetEvent_result1_upvr_3 = Utils_upvr.GetEvent("AddFriction")
+local Humanoid_upvr = Character:WaitForChild("Humanoid")
+function RootTouched(arg1) -- Line 63
+	--[[ Upvalues[8]:
+		[1]: any_GetEvent_result1_upvr_2 (readonly)
+		[2]: any_GetEvent_result1_upvr_4 (readonly)
+		[3]: HumanoidRootPart_upvr (readonly)
+		[4]: any_GetEvent_result1_upvr (readonly)
+		[5]: any_GetEvent_result1_upvr_3 (readonly)
+		[6]: Humanoid_upvr (readonly)
+		[7]: Utils_upvr (readonly)
+		[8]: var6_upvw (read and write)
+	]]
+	-- KONSTANTWARNING: Variable analysis failed. Output will have some incorrect variable assignments
+	local var22
+	local function INLINED_2() -- Internal function, doesn't exist in bytecode
+		var22 = arg1:GetAttribute("ContactDamage")
+		return var22
+	end
+	if var22 or INLINED_2() then
+		var22 = any_GetEvent_result1_upvr_2:InvokeServer(arg1)
+		if not var22 then
+			var22 = not arg1:GetAttribute("ContactDamage")
+			if not var22 then
+				if arg1:GetAttribute("ContactDamage") ~= 0 then
+					var22 = false
+				else
+					var22 = true
+				end
+			end
+		end
+		local function INLINED_3() -- Internal function, doesn't exist in bytecode
+			any_GetEvent_result1_upvr_4:Fire("FireHit", HumanoidRootPart_upvr, 0.25, true)
+			return arg1:GetAttribute("BounceAmount")
+		end
+		if var22 and arg1:GetAttribute("Lava") and (not arg1:GetAttribute("ContactDamage") or 0 < arg1:GetAttribute("ContactDamage")) or INLINED_3() or arg1:GetAttribute("RelativeBounceAmount") then
+			any_GetEvent_result1_upvr:Fire("FireHit", 0.1, 1.25)
+		end
+	end
+	var22 = arg1:GetAttribute("ContactFriction")
+	if var22 then
+		var22 = any_GetEvent_result1_upvr_3:Fire
+		var22(arg1:GetAttribute("ContactFriction"))
+	end
+	var22 = arg1:GetAttribute("RelativeBounceAmount")
+	local var23
+	if var23 then
+		var23 = Vector3.new(0, 0, 0)
+		if typeof(arg1:GetAttribute("RelativeBounceAmount")) == "number" then
+			var23 = arg1.CFrame.LookVector * arg1:GetAttribute("RelativeBounceAmount")
+		elseif typeof(arg1:GetAttribute("RelativeBounceAmount")) == "Vector3" then
+			var23 = arg1.CFrame:VectorToWorldSpace(arg1:GetAttribute("RelativeBounceAmount"))
+		end
+		if shared.sliding then
+			var23 *= 1.5
+		end
+		Humanoid_upvr:ChangeState(Enum.HumanoidStateType.Jumping)
+		local var24 = HumanoidRootPart_upvr
+		var24.AssemblyLinearVelocity += var23
+		Utils_upvr.ShakeCamera(5, 0.45)
+		if not arg1:GetAttribute("Lava") then
+			any_GetEvent_result1_upvr_4:Fire("Trampoline", HumanoidRootPart_upvr, 0.25, true)
+			-- KONSTANTWARNING: GOTO [233] #179
+		end
+	else
+		var23 = arg1:GetAttribute("BounceAmount")
+		if var23 then
+			var23 = arg1:GetAttribute("BounceAmount") / 1.4
+			if shared.sliding then
+				var23 *= 1.5
+			end
+			Humanoid_upvr:ChangeState(Enum.HumanoidStateType.Jumping)
+			HumanoidRootPart_upvr.AssemblyLinearVelocity = Vector3.new(HumanoidRootPart_upvr.AssemblyLinearVelocity.X, var23, HumanoidRootPart_upvr.AssemblyLinearVelocity.Z)
+			Utils_upvr.ShakeCamera(5, 0.45)
+			if not arg1:GetAttribute("Lava") then
+				any_GetEvent_result1_upvr_4:Fire("Trampoline", HumanoidRootPart_upvr, 0.25, true)
+			end
+		end
+	end
+	if arg1:GetAttribute("BounceAmount") or arg1:GetAttribute("RelativeBounceAmount") then
+		if arg1:FindFirstChild("HitSound") then
+			Utils_upvr.PlaySound(arg1.HitSound, arg1, 0.2, true)
+		elseif arg1.Parent and arg1.Parent:FindFirstChild("HitSound", true) then
+			Utils_upvr.PlaySound(arg1.Parent:FindFirstChild("HitSound", true), arg1, 0.2, true)
+		end
+		if arg1:FindFirstChild("HitSound2") then
+			Utils_upvr.PlaySound(arg1.HitSound2, arg1, 0.2, true)
+		elseif arg1.Parent and arg1.Parent:FindFirstChild("HitSound2", true) then
+			Utils_upvr.PlaySound(arg1.Parent:FindFirstChild("HitSound2", true), arg1, 0.2, true)
+		end
+	end
+	if arg1.Parent and arg1.Parent:GetAttribute("AmbientZone") then
+		var6_upvw = arg1.Parent
+		ChangeZone()
+	end
+end
+function RootLeave(arg1) -- Line 133
+	--[[ Upvalues[2]:
+		[1]: var6_upvw (read and write)
+		[2]: HumanoidRootPart_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [2] 3. Error Block 2 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [2] 3. Error Block 2 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [5] 5. Error Block 3 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [5] 5. Error Block 3 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [36] 29. Error Block 10 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [36] 29. Error Block 10 end (CF ANALYSIS FAILED)
+end
+local var25_upvw = false
+local any_GetEvent_result1_upvr_5 = Utils_upvr.GetEvent("PlayerVoid")
+function MoveUpdate(arg1) -- Line 153
+	--[[ Upvalues[3]:
+		[1]: HumanoidRootPart_upvr (readonly)
+		[2]: var25_upvw (read and write)
+		[3]: any_GetEvent_result1_upvr_5 (readonly)
+	]]
+	if HumanoidRootPart_upvr.CFrame.Position.Y < workspace:GetAttribute("VoidHeight") and not var25_upvw then
+		var25_upvw = true
+		if any_GetEvent_result1_upvr_5:InvokeServer() then
+			task.wait(2)
+		end
+		var25_upvw = false
+	end
+end
+HumanoidRootPart_upvr.Touched:Connect(RootTouched)
+HumanoidRootPart_upvr.TouchEnded:Connect(RootLeave)
+Utils_upvr.GetEvent("TagminFling").OnClientEvent:Connect(function(arg1) -- Line 168
+	--[[ Upvalues[2]:
+		[1]: HumanoidRootPart_upvr (readonly)
+		[2]: Utils_upvr (readonly)
+	]]
+	local var28 = HumanoidRootPart_upvr
+	var28.AssemblyLinearVelocity += Utils_upvr.Random:NextUnitVector() * 350 * (arg1 or 1)
+end)
+game:GetService("RunService"):BindToRenderStep("move additions update", Enum.RenderPriority.Character.Value + 3, MoveUpdate)
+Utils_upvr.GetEvent("UpdateMap").Event:Connect(function() -- Line 172
+	--[[ Upvalues[1]:
+		[1]: var6_upvw (read and write)
+	]]
+	var6_upvw = nil
+	ChangeZone()
+end)
+ChangeZone()
+
+
+-- path workspace.locaplayer.scripts.movement.Movement
+-- Decompiler will be improved VERY SOON!
+-- Decompiled with Konstant V2.1, a fast Luau decompiler made in Luau by plusgiant5 (https://discord.gg/brNTY8nX8t)
+-- Decompiled on 2025-12-01 14:05:19
+-- Luau version 6, Types version 3
+-- Time taken: 0.014852 seconds
+
+local UserInputService_upvr = game:GetService("UserInputService")
+local Utils_upvr = require(game.ReplicatedFirst.Utils)
+local any_GetEvent_result1_upvr = Utils_upvr.GetEvent("AnimateJump")
+local Character_upvr = game.Players.LocalPlayer.Character
+if not Character_upvr then
+	Character_upvr = game.Players.LocalPlayer.CharacterAdded:Wait()
+end
+local HumanoidRootPart_upvr = Character_upvr:WaitForChild("HumanoidRootPart")
+local Humanoid_upvr = Character_upvr:WaitForChild("Humanoid")
+local values = Character_upvr:WaitForChild("values")
+local LockMoveVector_upvr = values:WaitForChild("LockMoveVector")
+local RaycastParams_new_result1_upvr = RaycastParams.new()
+local var11_upvw = false
+local zero_vector3_upvw = Vector3.new()
+shared.gamepadEnabled = false
+local var13_upvw = false
+local tbl_upvr = {Enum.UserInputType.Gamepad1, Enum.UserInputType.Gamepad2, Enum.UserInputType.Gamepad3, Enum.UserInputType.Gamepad4, Enum.UserInputType.Gamepad5, Enum.UserInputType.Gamepad6, Enum.UserInputType.Gamepad7, Enum.UserInputType.Gamepad8}
+if not shared.keybinds then
+	shared.keybinds = {}
+	Utils_upvr.AddKeybind("run", Enum.KeyCode.LeftShift)
+	Utils_upvr.AddKeybind("slide", {Enum.KeyCode.C, Enum.KeyCode.ButtonL2, Enum.KeyCode.ButtonB})
+	Utils_upvr.AddKeybind("jump", {Enum.KeyCode.Space, Enum.KeyCode.ButtonA, Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonR1})
+	Utils_upvr.AddKeybind("tag", {Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2})
+	Utils_upvr.AddKeybind("parry", {Enum.KeyCode.F, Enum.KeyCode.ButtonX})
+	Utils_upvr.AddKeybind("freelook", {Enum.KeyCode.LeftAlt, Enum.UserInputType.MouseButton2})
+	Utils_upvr.AddKeybind("emote", {Enum.KeyCode.G, Enum.KeyCode.ButtonY})
+	Utils_upvr.AddKeybind("leaderboard", {Enum.KeyCode.Tab, Enum.KeyCode.ButtonX})
+	Utils_upvr.AddKeybind("cameralock", Enum.KeyCode.Semicolon)
+end
+repeat
+	task.wait()
+until shared.options
+Humanoid_upvr:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+Humanoid_upvr:SetStateEnabled(Enum.HumanoidStateType.PlatformStanding, false)
+LockMoveVector_upvr.Value = false
+Humanoid_upvr.AutoRotate = false
+Humanoid_upvr.AutoJumpEnabled = shared.options.Gameplay.AutoJump
+RaycastParams_new_result1_upvr.FilterDescendantsInstances = {workspace.CurrentCamera, Character_upvr}
+RaycastParams_new_result1_upvr.RespectCanCollide = true
+shared.freelook = false
+local MoveVector_upvr = values:WaitForChild("MoveVector")
+local zero_vector3_upvw_2 = Vector3.new()
+local var25_upvw
+local CameraY_upvr = values:WaitForChild("CameraY")
+local var27_upvw
+local CameraX_upvr = values:WaitForChild("CameraX")
+local const_number_upvw = -99
+local ReplicatedStorage_upvr = game:GetService("ReplicatedStorage")
+function MoveUpdate(arg1) -- Line 87
+	--[[ Upvalues[18]:
+		[1]: HumanoidRootPart_upvr (readonly)
+		[2]: Character_upvr (readonly)
+		[3]: RaycastParams_new_result1_upvr (readonly)
+		[4]: zero_vector3_upvw (read and write)
+		[5]: Humanoid_upvr (readonly)
+		[6]: Utils_upvr (readonly)
+		[7]: LockMoveVector_upvr (readonly)
+		[8]: MoveVector_upvr (readonly)
+		[9]: zero_vector3_upvw_2 (read and write)
+		[10]: var25_upvw (read and write)
+		[11]: CameraY_upvr (readonly)
+		[12]: var27_upvw (read and write)
+		[13]: CameraX_upvr (readonly)
+		[14]: var11_upvw (read and write)
+		[15]: var13_upvw (read and write)
+		[16]: const_number_upvw (read and write)
+		[17]: ReplicatedStorage_upvr (readonly)
+		[18]: UserInputService_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [21] 17. Error Block 2 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [21] 17. Error Block 2 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [27] 22. Error Block 3 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [27] 22. Error Block 3 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [33] 27. Error Block 4 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [33] 27. Error Block 4 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [38] 31. Error Block 5 start (CF ANALYSIS FAILED)
+	HumanoidRootPart_upvr.Anchored = Character_upvr:GetAttribute("Caged")
+	-- KONSTANTERROR: [38] 31. Error Block 5 end (CF ANALYSIS FAILED)
+end
+function InputBegan(arg1, arg2) -- Line 232
+	--[[ Upvalues[2]:
+		[1]: var11_upvw (read and write)
+		[2]: var13_upvw (read and write)
+	]]
+	var11_upvw = arg2
+	if shared.keybinds.jump and typeof(shared.keybinds.jump) == "table" and not arg2 and (table.find(shared.keybinds.jump, arg1.KeyCode) or table.find(shared.keybinds.jump, arg1.UserInputType)) then
+		var13_upvw = true
+	end
+end
+function InputChanged(arg1, arg2) -- Line 241
+	--[[ Upvalues[3]:
+		[1]: var11_upvw (read and write)
+		[2]: tbl_upvr (readonly)
+		[3]: zero_vector3_upvw (read and write)
+	]]
+	-- KONSTANTWARNING: Variable analysis failed. Output will have some incorrect variable assignments
+	var11_upvw = arg2
+	if not table.find(tbl_upvr, arg1.UserInputType) then
+		shared.gamepadEnabled = false
+	end
+	local var31
+	if arg1.KeyCode == var31 and not arg2 then
+		var31 = arg1.Position
+		local function INLINED() -- Internal function, doesn't exist in bytecode
+			var31 = shared.options.Controls.LeftMovementDeadzone
+			return var31
+		end
+		if not shared.options or not INLINED() then
+			var31 = 0.05
+		end
+		if var31 < var31.Magnitude then
+			var31 = true
+			shared.gamepadEnabled = var31
+			var31 = arg1.Position.X
+			zero_vector3_upvw = Vector3.new(var31, 0, -arg1.Position.Y)
+			return
+		end
+		zero_vector3_upvw = Vector3.new(0, 0, 0)
+	end
+end
+function InputEnded(arg1, arg2) -- Line 258
+	--[[ Upvalues[4]:
+		[1]: var11_upvw (read and write)
+		[2]: tbl_upvr (readonly)
+		[3]: zero_vector3_upvw (read and write)
+		[4]: var13_upvw (read and write)
+	]]
+	var11_upvw = arg2
+	if table.find(tbl_upvr, arg1.UserInputType) then
+		shared.gamepadEnabled = true
+	else
+		shared.gamepadEnabled = false
+	end
+	if arg1.KeyCode == Enum.KeyCode.Thumbstick1 and not arg2 then
+		zero_vector3_upvw = Vector3.new(0, 0, 0)
+	end
+	if shared.keybinds.jump and typeof(shared.keybinds.jump) == "table" and (table.find(shared.keybinds.jump, arg1.KeyCode) or table.find(shared.keybinds.jump, arg1.UserInputType)) then
+		var13_upvw = false
+	end
+end
+function JumpRequest(arg1) -- Line 278
+	--[[ Upvalues[3]:
+		[1]: Utils_upvr (readonly)
+		[2]: any_GetEvent_result1_upvr (readonly)
+		[3]: Humanoid_upvr (readonly)
+	]]
+	if not Utils_upvr.InCooldown("Jump") then
+		if arg1 and shared.multipliers and shared.multipliers.JumpDelay then
+			any_GetEvent_result1_upvr:Fire()
+			Utils_upvr.ApplyCooldown("Jump")
+			task.wait(shared.multipliers.JumpDelay)
+		end
+		Humanoid_upvr.Jump = arg1
+	end
+end
+function FixTP(arg1) -- Line 291
+	--[[ Upvalues[1]:
+		[1]: HumanoidRootPart_upvr (readonly)
+	]]
+	if arg1 then
+	else
+		HumanoidRootPart_upvr.CFrame = arg1
+	end
+end
+Utils_upvr.GetEvent("MovementJump").Event:Connect(JumpRequest)
+Utils_upvr.GetEvent("TeleportClient").OnClientEvent:Connect(FixTP)
+UserInputService_upvr.InputBegan:Connect(InputBegan)
+UserInputService_upvr.InputChanged:Connect(InputChanged)
+UserInputService_upvr.InputEnded:Connect(InputEnded)
+Humanoid_upvr.Jumping:Connect(function() -- Line 304
+	--[[ Upvalues[2]:
+		[1]: Utils_upvr (readonly)
+		[2]: any_GetEvent_result1_upvr (readonly)
+	]]
+	Utils_upvr.ApplyCooldown("Jump")
+	if not shared.multipliers or not shared.multipliers.JumpDelay then
+		any_GetEvent_result1_upvr:Fire()
+	end
+end)
+game:GetService("RunService"):BindToRenderStep("move update", Enum.RenderPriority.Input.Value, MoveUpdate)
+Humanoid_upvr:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+Humanoid_upvr:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+
+
+-- path workspace.localplayer.scripts.movement.ReplicateMovement
+-- Decompiler will be improved VERY SOON!
+-- Decompiled with Konstant V2.1, a fast Luau decompiler made in Luau by plusgiant5 (https://discord.gg/brNTY8nX8t)
+-- Decompiled on 2025-12-01 14:06:19
+-- Luau version 6, Types version 3
+-- Time taken: 0.030836 seconds
+
+local Utils_upvr = require(game.ReplicatedFirst.Utils)
+local any_GetEvent_result1_upvr = Utils_upvr.GetEvent("ReplicateOffsets")
+local LocalPlayer_upvr = game.Players.LocalPlayer
+local Character_upvr = LocalPlayer_upvr.Character
+if not Character_upvr then
+	Character_upvr = LocalPlayer_upvr.CharacterAdded:Wait()
+end
+local HumanoidRootPart_upvr = Character_upvr:WaitForChild("HumanoidRootPart")
+local RootJoint_upvr = HumanoidRootPart_upvr:WaitForChild("RootJoint")
+local Neck_upvr = Character_upvr:WaitForChild("Torso"):WaitForChild("Neck")
+local C0_upvr = Neck_upvr.C0
+local var10_upvw = C0_upvr
+local Left_Shoulder_upvr = Character_upvr:WaitForChild("Torso"):WaitForChild("Left Shoulder")
+local C0_upvr_3 = Left_Shoulder_upvr.C0
+local var13_upvw = C0_upvr_3
+local Right_Shoulder_upvr = Character_upvr:WaitForChild("Torso"):WaitForChild("Right Shoulder")
+local C0_upvr_2 = Right_Shoulder_upvr.C0
+local var16_upvw = C0_upvr_2
+local values = Character_upvr:WaitForChild("values")
+local Character_upvw = LocalPlayer_upvr.Character
+if Character_upvw then
+	Character_upvw = LocalPlayer_upvr.Character:FindFirstChild("BinocularsProgress", true)
+end
+function UseArms() -- Line 69
+	--[[ Upvalues[1]:
+		[1]: Character_upvr (readonly)
+	]]
+	local class_Tool = Character_upvr:FindFirstChildOfClass("Tool")
+	if class_Tool and class_Tool:GetAttribute("UseArms") then
+		return class_Tool:GetAttribute("UseArms")
+	end
+	if shared.binoculars then
+		return 2
+	end
+end
+local function _(arg1) -- Line 86, Named "f"
+	return Vector3.new(arg1.X, 0, arg1.Z)
+end
+local function encode_upvr(arg1) -- Line 90, Named "encode"
+	local any_ToEulerAnglesYXZ_result1, any_ToEulerAnglesYXZ_result2, any_ToEulerAnglesYXZ_result3 = arg1:ToEulerAnglesYXZ()
+	local buffer_create_result1 = buffer.create(3)
+	buffer.writei8(buffer_create_result1, 0, math.floor(any_ToEulerAnglesYXZ_result1 / math.pi * 127))
+	buffer.writei8(buffer_create_result1, 1, math.floor(any_ToEulerAnglesYXZ_result2 / math.pi * 127))
+	buffer.writei8(buffer_create_result1, 2, math.floor(any_ToEulerAnglesYXZ_result3 / math.pi * 127))
+	return buffer_create_result1
+end
+local function _(arg1, arg2) -- Line 103, Named "decode"
+	local var24 = arg2 or 0
+	return CFrame.fromEulerAnglesYXZ(buffer.readi8(arg1, var24) / 127 * math.pi, buffer.readi8(arg1, var24 + 1) / 127 * math.pi, buffer.readi8(arg1, var24 + 2) / 127 * math.pi)
+end
+local Position_upvw = HumanoidRootPart_upvr.Position
+local var26_upvw = Vector3.new(1, 0, 0)
+local Head_upvr = Character_upvr:WaitForChild("Head")
+function Replicate() -- Line 117
+	--[[ Upvalues[10]:
+		[1]: Position_upvw (read and write)
+		[2]: HumanoidRootPart_upvr (readonly)
+		[3]: var26_upvw (read and write)
+		[4]: Head_upvr (readonly)
+		[5]: any_GetEvent_result1_upvr (readonly)
+		[6]: encode_upvr (readonly)
+		[7]: RootJoint_upvr (readonly)
+		[8]: var10_upvw (read and write)
+		[9]: var13_upvw (read and write)
+		[10]: var16_upvw (read and write)
+	]]
+	local var28 = Position_upvw - HumanoidRootPart_upvr.Position
+	if Vector3.new(var28.X, 0, var28.Z).Magnitude < 0.01 and 0.99 < var26_upvw:Dot(Head_upvr.CFrame.LookVector) then
+	else
+		Position_upvw = HumanoidRootPart_upvr.Position
+		var26_upvw = Head_upvr.CFrame.LookVector
+		any_GetEvent_result1_upvr:FireServer(encode_upvr(RootJoint_upvr.C0), encode_upvr(var10_upvw), encode_upvr(var13_upvw), encode_upvr(var16_upvw))
+	end
+end
+local TweenInfo_new_result1_upvr = TweenInfo.new(0.1125)
+function UpdateOther(arg1, arg2, arg3, arg4, arg5) -- Line 129
+	--[[ Upvalues[2]:
+		[1]: Utils_upvr (readonly)
+		[2]: TweenInfo_new_result1_upvr (readonly)
+	]]
+	if arg1 and arg1.Character and arg1.Character:FindFirstChild("HumanoidRootPart") and arg1.Character.HumanoidRootPart:FindFirstChild("RootJoint") and arg1.Character:FindFirstChild("Torso") and arg1.Character.Torso:FindFirstChild("Neck") then
+		local tbl = {}
+		tbl.C0 = arg2
+		Utils_upvr.SafeTween(arg1.Character.HumanoidRootPart.RootJoint, TweenInfo_new_result1_upvr, tbl)
+		Utils_upvr.SafeTween(arg1.Character.Torso.Neck, TweenInfo_new_result1_upvr, {
+			C0 = CFrame.new(0, arg1.Character.Torso.Neck.C0.Position.Y, 0) * arg3.Rotation;
+		})
+		if arg1.Character.Torso:FindFirstChild("Left Shoulder") then
+			Utils_upvr.SafeTween(arg1.Character.Torso["Left Shoulder"], TweenInfo_new_result1_upvr, {
+				C0 = arg4.Rotation + arg1.Character.Torso["Left Shoulder"].C0.Position;
+			})
+		end
+		if arg1.Character.Torso:FindFirstChild("Right Shoulder") then
+			Utils_upvr.SafeTween(arg1.Character.Torso["Right Shoulder"], TweenInfo_new_result1_upvr, {
+				C0 = arg5.Rotation + arg1.Character.Torso["Right Shoulder"].C0.Position;
+			})
+		end
+	end
+end
+local module_upvr = require(game:GetService("ReplicatedStorage"):WaitForChild("Modules"):WaitForChild("SerialisedData"))
+local ActiveModifiers_upvr = LocalPlayer_upvr:WaitForChild("ActiveModifiers")
+local CameraY_upvr = values:WaitForChild("CameraY")
+local CameraX_upvr = values:WaitForChild("CameraX")
+local Y_upvr = Neck_upvr.C0.Position.Y
+local Position_upvr_2 = Right_Shoulder_upvr.C0.Position
+local Position_upvr = Left_Shoulder_upvr.C0.Position
+local var52_upvw
+local CameraMode_upvr = LocalPlayer_upvr:WaitForChild("PlayerScripts"):WaitForChild("values"):WaitForChild("CameraMode")
+function HeadLook(arg1) -- Line 190
+	--[[ Upvalues[21]:
+		[1]: RootJoint_upvr (readonly)
+		[2]: ActiveModifiers_upvr (readonly)
+		[3]: var10_upvw (read and write)
+		[4]: C0_upvr (readonly)
+		[5]: var13_upvw (read and write)
+		[6]: C0_upvr_3 (readonly)
+		[7]: var16_upvw (read and write)
+		[8]: C0_upvr_2 (readonly)
+		[9]: CameraY_upvr (readonly)
+		[10]: CameraX_upvr (readonly)
+		[11]: HumanoidRootPart_upvr (readonly)
+		[12]: Neck_upvr (readonly)
+		[13]: Y_upvr (readonly)
+		[14]: Position_upvr_2 (readonly)
+		[15]: Position_upvr (readonly)
+		[16]: var52_upvw (read and write)
+		[17]: LocalPlayer_upvr (readonly)
+		[18]: Character_upvw (read and write)
+		[19]: CameraMode_upvr (readonly)
+		[20]: Left_Shoulder_upvr (readonly)
+		[21]: Right_Shoulder_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 48 start (CF ANALYSIS FAILED)
+	if not RootJoint_upvr:GetAttribute("Original") then
+	else
+		local var61 = (ActiveModifiers_upvr:GetAttribute("ScaleMultiplier") or 1) * (ActiveModifiers_upvr:GetAttribute("SizeMultiplier") or 1) * (ActiveModifiers_upvr:GetAttribute("HeadSizeMultiplier") or 1)
+		local var62 = (ActiveModifiers_upvr:GetAttribute("ScaleMultiplier") or 1) * (ActiveModifiers_upvr:GetAttribute("SizeMultiplier") or 1)
+		local var63 = (ActiveModifiers_upvr:GetAttribute("ScaleMultiplier") or 1) * (ActiveModifiers_upvr:GetAttribute("SizeMultiplier") or 1)
+		var10_upvw = C0_upvr.Rotation + C0_upvr.Position * var61
+		var13_upvw = C0_upvr_3.Rotation + C0_upvr_3.Position * var62
+		var16_upvw = C0_upvr_2.Rotation + C0_upvr_2.Position * var63
+		local LookVector_2 = HumanoidRootPart_upvr.CFrame * RootJoint_upvr.C0 * RootJoint_upvr:GetAttribute("Original"):Inverse():ToObjectSpace(CameraY_upvr.Value * CFrame.Angles(math.rad(CameraX_upvr.Value), 0, 0)).LookVector
+		if Neck_upvr then
+			if shared.sliding then
+				local arcsine = math.asin(LookVector_2.X)
+				var10_upvw = CFrame.new(0, Y_upvr * var61, 0) * CFrame.Angles(4.71238898038469, 0, math.pi) * CFrame.Angles(0, arcsine, -(arcsine * 0.2)) * CFrame.Angles(-math.asin(LookVector_2.Y) + arcsine * 0.4, 0, 0)
+			else
+				var10_upvw = CFrame.new(0, Y_upvr * var61, 0) * CFrame.Angles(4.71238898038469, 0, math.pi) * CFrame.Angles(0, 0, -math.asin(LookVector_2.X)) * CFrame.Angles(-math.asin(LookVector_2.Y), 0, 0)
+			end
+		end
+		local UseArms_result1_2 = UseArms()
+		if UseArms_result1_2 then
+			var16_upvw = CFrame.Angles(0, (math.pi/2), 0) * CFrame.Angles(0, 0, math.asin(LookVector_2.Y)) * CFrame.Angles(0, -math.asin(LookVector_2.X), 0) + Position_upvr_2 * var63
+		end
+		if UseArms_result1_2 == 2 then
+			var13_upvw = CFrame.Angles(0, (-math.pi/2), 0) * CFrame.Angles(0, 0, -math.asin(LookVector_2.Y)) * CFrame.Angles(0, -math.asin(LookVector_2.X), 0) + Position_upvr * var62
+		end
+		local var67 = var52_upvw
+		if not var67 then
+			var67 = LocalPlayer_upvr.Character:FindFirstChild("UTGFlashlight")
+		end
+		var52_upvw = var67
+		if var52_upvw then
+			if var52_upvw.Parent then
+				var52_upvw.Weld.C0 = CFrame.Angles(0, -math.asin(LookVector_2.X), 0) * CFrame.Angles(math.asin(LookVector_2.Y), 0, 0) + var52_upvw.Weld.C0.Position
+				-- KONSTANTWARNING: GOTO [344] #273
+			end
+		end
+		var52_upvw = nil
+		local var68 = Character_upvw
+		if not var68 then
+			var68 = LocalPlayer_upvr.Character
+			if var68 then
+				var68 = LocalPlayer_upvr.Character:FindFirstChild("BinocularsProgress", true)
+			end
+		end
+		Character_upvw = var68
+		if CameraMode_upvr:FindFirstChild("TransitionTransparency") then
+			if CameraMode_upvr.TransitionTransparency.Value < 1 then
+				if Character_upvw.Value < 1 then
+					Neck_upvr.C0 = var10_upvw
+					-- KONSTANTWARNING: GOTO [388] #306
+				end
+			end
+		end
+		Neck_upvr.C0 = C0_upvr
+		-- KONSTANTERROR: [0] 1. Error Block 48 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [388] 306. Error Block 28 start (CF ANALYSIS FAILED)
+		Left_Shoulder_upvr.C0 = var13_upvw
+		Right_Shoulder_upvr.C0 = var16_upvw
+		-- KONSTANTERROR: [388] 306. Error Block 28 end (CF ANALYSIS FAILED)
+	end
+end
+game:GetService("RunService"):BindToRenderStep("head update", Enum.RenderPriority.Character.Value + 2, HeadLook)
+any_GetEvent_result1_upvr.OnClientEvent:Connect(function(arg1) -- Line 150, Named "process"
+	--[[ Upvalues[1]:
+		[1]: module_upvr (readonly)
+	]]
+	local const_number = 0
+	for _ = 1, buffer.len(arg1) / 13 do
+		local any_getPlayer_result1 = module_upvr.getPlayer(buffer.readu8(arg1, const_number))
+		if not any_getPlayer_result1 then
+		else
+			local var38 = const_number + 13 + 1
+			local var39 = var38 or 0
+			local var40 = var38 + 3
+			local var41 = var40 or 0
+			local var42 = var40 + 3
+			local var43 = var42 or 0
+			local var45 = var42 + 3 or 0
+			UpdateOther(any_getPlayer_result1, CFrame.fromEulerAnglesYXZ(buffer.readi8(arg1, var39) / 127 * math.pi, buffer.readi8(arg1, var39 + 1) / 127 * math.pi, buffer.readi8(arg1, var39 + 2) / 127 * math.pi), CFrame.fromEulerAnglesYXZ(buffer.readi8(arg1, var41) / 127 * math.pi, buffer.readi8(arg1, var41 + 1) / 127 * math.pi, buffer.readi8(arg1, var41 + 2) / 127 * math.pi), CFrame.fromEulerAnglesYXZ(buffer.readi8(arg1, var43) / 127 * math.pi, buffer.readi8(arg1, var43 + 1) / 127 * math.pi, buffer.readi8(arg1, var43 + 2) / 127 * math.pi), CFrame.fromEulerAnglesYXZ(buffer.readi8(arg1, var45) / 127 * math.pi, buffer.readi8(arg1, var45 + 1) / 127 * math.pi, buffer.readi8(arg1, var45 + 2) / 127 * math.pi))
+		end
+	end
+end)
+while task.wait(0.1) do
+	Replicate()
+end
+
+
+-- path workspace.localplayer.scripts.movement.Modifiers
+-- Decompiler will be improved VERY SOON!
+-- Decompiled with Konstant V2.1, a fast Luau decompiler made in Luau by plusgiant5 (https://discord.gg/brNTY8nX8t)
+-- Decompiled on 2025-12-01 14:06:44
+-- Luau version 6, Types version 3
+-- Time taken: 0.008761 seconds
+
+local Utils_upvr = require(game.ReplicatedFirst.Utils)
+local Gamemode_upvr = game:GetService("ReplicatedStorage"):WaitForChild("Values"):WaitForChild("Gamemode")
+local LocalPlayer_upvr = game.Players.LocalPlayer
+local Character = LocalPlayer_upvr.Character
+if not Character then
+	Character = LocalPlayer_upvr.CharacterAdded:Wait()
+end
+shared.multipliers = Utils_upvr.UpdateModifiers(LocalPlayer_upvr)
+local RoleOverwrites_upvr = LocalPlayer_upvr:WaitForChild("RoleOverwrites")
+local PlayerRole_upvr = LocalPlayer_upvr:WaitForChild("PlayerRole")
+shared.roleData = nil
+local multipliers_upvw = shared.multipliers
+function UpdateModifiers() -- Line 44
+	--[[ Upvalues[3]:
+		[1]: Utils_upvr (readonly)
+		[2]: LocalPlayer_upvr (readonly)
+		[3]: multipliers_upvw (read and write)
+	]]
+	shared.multipliers = Utils_upvr.UpdateModifiers(LocalPlayer_upvr)
+	multipliers_upvw = shared.multipliers
+end
+local Roles_upvr = require(game.ReplicatedFirst.content.Roles)
+local GamemodeOverwrites_upvr = LocalPlayer_upvr:WaitForChild("GamemodeOverwrites")
+local any_GetEvent_result1_upvr = Utils_upvr.GetEvent("ChangeRoleData")
+function UpdateRoleData() -- Line 58
+	--[[ Upvalues[5]:
+		[1]: Roles_upvr (readonly)
+		[2]: PlayerRole_upvr (readonly)
+		[3]: RoleOverwrites_upvr (readonly)
+		[4]: GamemodeOverwrites_upvr (readonly)
+		[5]: any_GetEvent_result1_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 18 start (CF ANALYSIS FAILED)
+	if Roles_upvr[PlayerRole_upvr.Value] then
+		shared.roleData = table.clone(Roles_upvr[PlayerRole_upvr.Value])
+		if shared.roleData then
+			for i, v in RoleOverwrites_upvr:GetAttributes() do
+				shared.roleData[i] = v
+			end
+			for i_2, v_2 in GamemodeOverwrites_upvr:GetAttributes() do
+				shared.roleData[i_2] = v_2
+			end
+			-- KONSTANTWARNING: GOTO [53] #37
+		end
+	else
+		shared.roleData = nil
+	end
+	-- KONSTANTERROR: [0] 1. Error Block 18 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [53] 37. Error Block 10 start (CF ANALYSIS FAILED)
+	any_GetEvent_result1_upvr:Fire()
+	-- KONSTANTERROR: [53] 37. Error Block 10 end (CF ANALYSIS FAILED)
+end
+local Gamemodes_upvr = require(game.ReplicatedFirst.content.Gamemodes)
+local any_GetEvent_result1_upvr_2 = Utils_upvr.GetEvent("ChangeGamemode")
+function UpdateGamemodeData(arg1) -- Line 79
+	--[[ Upvalues[3]:
+		[1]: Gamemode_upvr (readonly)
+		[2]: Gamemodes_upvr (readonly)
+		[3]: any_GetEvent_result1_upvr_2 (readonly)
+	]]
+	if not arg1 then
+		local Value_2 = Gamemode_upvr.Value
+	end
+	if Value_2 and Gamemodes_upvr[Value_2] then
+		shared.gamemodeData = table.clone(Gamemodes_upvr[Value_2])
+		if shared.liveEventData then
+			if shared.liveEventData.GamemodeData then
+				local var41 = shared.liveEventData.GamemodeData[Value_2]
+				if var41 then
+					for i_3, v_3 in var41 do
+						shared.gamemodeData[i_3] = v_3
+					end
+				end
+			end
+		end
+	end
+	any_GetEvent_result1_upvr_2:Fire()
+end
+local Modifiers_upvr = LocalPlayer_upvr:WaitForChild("Modifiers")
+function InitializeModifiers() -- Line 99
+	--[[ Upvalues[1]:
+		[1]: Modifiers_upvr (readonly)
+	]]
+	for _, v_4 in Modifiers_upvr:GetChildren() do
+		v_4.AttributeChanged:Connect(function() -- Line 101
+			UpdateModifiers()
+		end)
+	end
+end
+InitializeModifiers()
+UpdateRoleData()
+UpdateGamemodeData()
+PlayerRole_upvr.Changed:Connect(UpdateRoleData)
+RoleOverwrites_upvr.AttributeChanged:Connect(UpdateRoleData)
+Gamemode_upvr.Changed:Connect(UpdateGamemodeData)
+
